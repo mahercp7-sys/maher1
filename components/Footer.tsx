@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { nav, whatsappLink } from "@/lib/site";
-import { getContent } from "@/lib/content";
+import { whatsappLink } from "@/lib/site";
+import { cld, getContent } from "@/lib/content";
 
 const socialLabels = { x: "إكس", instagram: "إنستقرام", snapchat: "سناب شات", tiktok: "تيك توك" } as const;
 
@@ -12,6 +12,15 @@ export default async function Footer() {
     <footer className="bg-ink text-white/80">
       <div className="container-x grid gap-10 py-14 md:grid-cols-3">
         <div>
+          {site.logo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cld(site.logo, "f_auto,q_auto,h_112")}
+              alt=""
+              loading="lazy"
+              className="mb-4 h-14 w-auto max-w-48 object-contain"
+            />
+          )}
           <p className="text-xl font-bold text-white">{site.name}</p>
           <p className="mt-3 text-sm leading-7">{site.description}</p>
           {site.license && <p className="mt-3 text-xs text-white/50">{site.license}</p>}
@@ -34,8 +43,8 @@ export default async function Footer() {
         <div>
           <p className="mb-4 font-bold text-white">روابط سريعة</p>
           <ul className="space-y-2 text-sm">
-            {nav.map((item) => (
-              <li key={item.href}>
+            {site.nav.map((item, i) => (
+              <li key={i}>
                 <Link href={item.href} className="hover:text-sand">
                   {item.label}
                 </Link>

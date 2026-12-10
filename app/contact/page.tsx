@@ -19,8 +19,8 @@ export default async function ContactPage() {
 
   return (
     <div className="container-x py-14">
-      <h1 className="text-4xl font-bold">تواصل معنا</h1>
-      <p className="mt-3 text-ink-soft">نسعد بخدمتك، اختر الطريقة اللي تناسبك.</p>
+      <h1 className="text-4xl font-bold">{site.contactTitle}</h1>
+      <p className="mt-3 text-ink-soft">{site.contactText}</p>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {cards.map((c) => (
           <a

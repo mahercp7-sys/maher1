@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, checkPassword, requireAdmin, sessionToken } from "@/lib/admin-auth";
 import { adminFetch } from "@/lib/supabase-admin";
-import type { SiteContent } from "@/lib/content";
+import { isHex, type SiteContent } from "@/lib/content";
 
 // ===== الدخول والخروج =====
 
@@ -132,11 +132,18 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
     return { error: "البيانات غير صالحة" };
   }
   const hero: string[] = JSON.parse(String(formData.get("heroImage") || "[]"));
+  const logo: string[] = JSON.parse(String(formData.get("logo") || "[]"));
   data.heroImage = hero[0] ?? null;
+  data.logo = logo[0] ?? null;
   data.services = data.services.filter((s) => s.title.trim());
+  data.values = data.values.filter((s) => s.title.trim());
   data.stats = data.stats.filter((s) => s.value.trim() && s.label.trim());
+  data.nav = data.nav.filter((n) => n.label.trim() && n.href.trim());
 
   if (!data.name.trim()) return { error: "اكتب اسم المكتب" };
+  for (const [k, v] of Object.entries(data.colors)) {
+    if (!isHex(v)) return { error: `اللون (${k}) غير صالح` };
+  }
   if (!data.whatsapp.replace(/\D/g, "")) return { error: "اكتب رقم الواتساب" };
 
   try {

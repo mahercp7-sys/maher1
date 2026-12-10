@@ -1,10 +1,27 @@
-import { cache } from "react";
+import { cache, type CSSProperties } from "react";
 
 // محتوى الموقع: ينعدل من لوحة التحكم ← الصفحة الرئيسية، وينحفظ في Supabase (جدول site_content)
 export type Item = { title: string; text: string };
 export type Stat = { value: string; label: string };
 
+export type NavLink = { label: string; href: string };
+
 export type SiteContent = {
+  // الهوية
+  logo: string | null;
+  colors: { primary: string; accent: string; background: string };
+  // الهيدر
+  nav: NavLink[];
+  headerButton: { show: boolean; text: string };
+  // إظهار وإخفاء أقسام الرئيسية
+  sections: { search: boolean; featured: boolean; services: boolean; stats: boolean; cta: boolean };
+  // صفحة من نحن
+  aboutTitle: string;
+  aboutText: string;
+  values: Item[];
+  // صفحة تواصل معنا
+  contactTitle: string;
+  contactText: string;
   // معلومات المكتب
   name: string;
   shortName: string;
@@ -33,6 +50,25 @@ export type SiteContent = {
 };
 
 export const defaultContent: SiteContent = {
+  logo: null,
+  colors: { primary: "#0b1f33", accent: "#c8a96a", background: "#f7f5f0" },
+  nav: [
+    { label: "الرئيسية", href: "/" },
+    { label: "العقارات", href: "/properties" },
+    { label: "من نحن", href: "/about" },
+    { label: "تواصل معنا", href: "/contact" },
+  ],
+  headerButton: { show: true, text: "تواصل واتساب" },
+  sections: { search: true, featured: true, services: true, stats: true, cta: true },
+  aboutTitle: "",
+  aboutText: "",
+  values: [
+    { title: "الثقة", text: "نتعامل بشفافية كاملة في الأسعار والعقود والتفاصيل." },
+    { title: "الخبرة", text: "نعرف السوق والأحياء ونعطيك رأي مبني على أرقام حقيقية." },
+    { title: "السرعة", text: "نرد عليك بسرعة ونختصر عليك وقت البحث والإجراءات." },
+  ],
+  contactTitle: "تواصل معنا",
+  contactText: "نسعد بخدمتك، اختر الطريقة اللي تناسبك.",
   name: "مكتب ماهر العقاري",
   shortName: "ماهر العقارية",
   description:
@@ -80,9 +116,41 @@ export const getContent = cache(async (): Promise<SiteContent> => {
     });
     if (!res.ok) return defaultContent;
     const rows: { data: Partial<SiteContent> }[] = await res.json();
-    const data = rows[0]?.data ?? {};
-    return { ...defaultContent, ...data, social: { ...defaultContent.social, ...data.social } };
+    return mergeContent(rows[0]?.data);
   } catch {
     return defaultContent;
   }
 });
+
+// يدمج المحفوظ مع الافتراضي (عشان أي خانة جديدة نضيفها مستقبلاً تاخذ قيمة افتراضية)
+export function mergeContent(data: Partial<SiteContent> = {}): SiteContent {
+  const d = defaultContent;
+  return {
+    ...d,
+    ...data,
+    social: { ...d.social, ...data.social },
+    colors: { ...d.colors, ...data.colors },
+    headerButton: { ...d.headerButton, ...data.headerButton },
+    sections: { ...d.sections, ...data.sections },
+  };
+}
+
+// صورة Cloudinary بمقاس معيّن
+export const cld = (url: string, t: string) => url.replace("/upload/", `/upload/${t}/`);
+
+export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
+
+// متغيرات الألوان اللي يستخدمها كل الموقع
+export function themeVars(colors: SiteContent["colors"]): CSSProperties {
+  const p = isHex(colors.primary) ? colors.primary : defaultContent.colors.primary;
+  const a = isHex(colors.accent) ? colors.accent : defaultContent.colors.accent;
+  const b = isHex(colors.background) ? colors.background : defaultContent.colors.background;
+  return {
+    "--color-ink": p,
+    "--color-ink-soft": `color-mix(in oklab, ${p} 70%, white)`,
+    "--color-sand": a,
+    "--color-sand-dark": `color-mix(in oklab, ${a} 78%, black)`,
+    "--color-paper": b,
+    "--color-line": `color-mix(in oklab, ${b} 88%, ${p})`,
+  } as CSSProperties;
+}

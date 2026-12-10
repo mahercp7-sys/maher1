@@ -27,7 +27,7 @@ export default async function Home() {
             className="absolute inset-0 opacity-30"
             style={{
               background:
-                "radial-gradient(circle at 20% 20%, #c8a96a55, transparent 40%), radial-gradient(circle at 80% 80%, #3d4f6388, transparent 45%)",
+                "radial-gradient(circle at 20% 20%, color-mix(in oklab, var(--color-sand) 35%, transparent), transparent 40%), radial-gradient(circle at 80% 80%, color-mix(in oklab, var(--color-ink-soft) 55%, transparent), transparent 45%)",
             }}
           />
         )}
@@ -37,6 +37,7 @@ export default async function Home() {
           <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
 
           {/* بحث سريع: فورم عادي بدون جافاسكربت */}
+          {c.sections.search && (
           <form
             action="/properties"
             className="mt-10 grid max-w-3xl gap-3 rounded-2xl bg-white p-3 text-ink shadow-2xl sm:grid-cols-[1fr_1fr_auto]"
@@ -58,11 +59,12 @@ export default async function Home() {
               ابحث
             </button>
           </form>
+          )}
         </div>
       </section>
 
       {/* عقارات مميزة */}
-      {featured.length > 0 && (
+      {c.sections.featured && featured.length > 0 && (
         <section className="container-x py-20">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -82,7 +84,7 @@ export default async function Home() {
       )}
 
       {/* الخدمات */}
-      {c.services.length > 0 && (
+      {c.sections.services && c.services.length > 0 && (
         <section className="border-y border-line bg-white py-20">
           <div className="container-x">
             <p className="text-sm font-bold text-sand-dark">{c.servicesLabel}</p>
@@ -101,7 +103,7 @@ export default async function Home() {
       )}
 
       {/* أرقام */}
-      {c.stats.length > 0 && (
+      {c.sections.stats && c.stats.length > 0 && (
         <section className="container-x flex flex-wrap justify-center gap-x-20 gap-y-10 py-20 text-center">
           {c.stats.map((s, i) => (
             <div key={i}>
@@ -113,6 +115,7 @@ export default async function Home() {
       )}
 
       {/* دعوة للتواصل */}
+      {c.sections.cta && (
       <section className="container-x pb-20">
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-10 text-white md:flex-row md:items-center md:p-14">
           <div>
@@ -129,6 +132,7 @@ export default async function Home() {
           </a>
         </div>
       </section>
+      )}
     </>
   );
 }

@@ -17,7 +17,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               العقارات
             </Link>
             <Link href="/admin/home" className="rounded-full bg-white px-4 py-2 font-bold hover:bg-sand/20">
-              الصفحة الرئيسية
+              تصميم ومحتوى الموقع
             </Link>
           </nav>
         </div>

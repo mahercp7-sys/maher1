@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getContent } from "@/lib/content";
+import { cld, getContent, isHex, themeVars } from "@/lib/content";
 import "./globals.css";
 
 const font = IBM_Plex_Sans_Arabic({
@@ -17,20 +17,31 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${c.name} | ${c.heroTitle}`, template: `%s | ${c.name}` },
     description: c.description,
+    // أيقونة المتصفح من اللوقو
+    ...(c.logo && {
+      icons: {
+        icon: cld(c.logo, "f_png,c_pad,w_64,h_64,b_transparent"),
+        apple: cld(c.logo, "f_png,c_pad,w_180,h_180,b_white"),
+      },
+    }),
     openGraph: {
       locale: "ar_SA",
       siteName: c.name,
       type: "website",
-      ...(c.heroImage && { images: [c.heroImage.replace("/upload/", "/upload/f_auto,q_auto,c_fill,w_1200,h_630/")] }),
+      ...(c.heroImage && { images: [cld(c.heroImage, "f_auto,q_auto,c_fill,w_1200,h_630")] }),
     },
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0b1f33" };
+export async function generateViewport(): Promise<Viewport> {
+  const { colors } = await getContent();
+  return { themeColor: isHex(colors.primary) ? colors.primary : "#0b1f33" };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const c = await getContent();
   return (
-    <html lang="ar" dir="rtl" className={font.variable}>
+    <html lang="ar" dir="rtl" className={font.variable} style={themeVars(c.colors)}>
       <body className="font-sans">
         <Header />
         <main>{children}</main>

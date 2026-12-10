@@ -20,18 +20,21 @@ async function shrink(file: File, maxSide = 2400): Promise<Blob> {
   }
 }
 
-const thumb = (url: string) => url.replace("/upload/", "/upload/f_auto,q_auto,c_fill,w_300,h_300/");
+const thumb = (url: string, contain?: boolean) =>
+  url.replace("/upload/", `/upload/f_auto,q_auto,${contain ? "c_pad,b_white" : "c_fill"},w_300,h_300/`);
 
 export default function ImageUploader({
   initial,
   name = "images",
   max = 30,
   hint = "تقدر تختار أكثر من صورة مرة وحدة. أول صورة هي اللي تظهر في البطاقة.",
+  contain,
 }: {
   initial: string[];
   name?: string;
   max?: number;
   hint?: string;
+  contain?: boolean; // يعرض الصورة كاملة بدون قص (للوقو)
 }) {
   const [images, setImages] = useState<string[]>(initial);
   const [uploading, setUploading] = useState(0);
@@ -82,7 +85,7 @@ export default function ImageUploader({
         {images.map((url, i) => (
           <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-line">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb(url)} alt="" className="size-full object-cover" />
+            <img src={thumb(url, contain)} alt="" className="size-full object-cover" />
             {i === 0 && max > 1 && (
               <span className="absolute right-1 top-1 rounded-full bg-sand px-2 py-0.5 text-xs font-bold">الرئيسية</span>
             )}
