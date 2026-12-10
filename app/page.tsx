@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import PropertyCard from "@/components/PropertyCard";
+import Wave from "@/components/Wave";
+import CountUp from "@/components/CountUp";
 import { getFeaturedProperties } from "@/lib/properties";
 import { getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
@@ -31,16 +33,16 @@ export default async function Home() {
             }}
           />
         )}
-        <div className="container-x relative py-24 md:py-32">
-          <p className="text-sm font-bold tracking-wide text-sand">{c.name}</p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">{c.heroTitle}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
+        <div className="container-x relative pb-32 pt-24 md:pb-44 md:pt-32">
+          <p className="hero-in text-sm font-bold tracking-wide text-sand">{c.name}</p>
+          <h1 className="hero-in hero-in-2 mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">{c.heroTitle}</h1>
+          <p className="hero-in hero-in-3 mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
 
           {/* بحث سريع: فورم عادي بدون جافاسكربت */}
           {c.sections.search && (
           <form
             action="/properties"
-            className="mt-10 grid max-w-3xl gap-3 rounded-2xl bg-white p-3 text-ink shadow-2xl sm:grid-cols-[1fr_1fr_auto]"
+            className="hero-in hero-in-4 mt-10 grid max-w-3xl gap-3 rounded-2xl bg-white p-3 text-ink shadow-2xl sm:grid-cols-[1fr_1fr_auto]"
           >
             <select name="purpose" className="rounded-xl border border-line bg-paper px-4 py-3" defaultValue="">
               <option value="">بيع أو إيجار</option>
@@ -61,12 +63,14 @@ export default async function Home() {
           </form>
           )}
         </div>
+        {/* تموج متحرك أسفل الواجهة */}
+        <Wave animated className="absolute inset-x-0 bottom-0 text-paper" />
       </section>
 
       {/* عقارات مميزة */}
       {c.sections.featured && featured.length > 0 && (
         <section className="container-x py-20">
-          <div className="flex items-end justify-between gap-4">
+          <div className="reveal flex items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold text-sand-dark">{c.featuredLabel}</p>
               <h2 className="mt-2 text-3xl font-bold">{c.featuredTitle}</h2>
@@ -77,7 +81,9 @@ export default async function Home() {
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((p) => (
-              <PropertyCard key={p.slug} property={p} />
+              <div key={p.slug} className="reveal">
+                <PropertyCard property={p} />
+              </div>
             ))}
           </div>
         </section>
@@ -85,39 +91,56 @@ export default async function Home() {
 
       {/* الخدمات */}
       {c.sections.services && c.services.length > 0 && (
-        <section className="border-y border-line bg-white py-20">
-          <div className="container-x">
-            <p className="text-sm font-bold text-sand-dark">{c.servicesLabel}</p>
-            <h2 className="mt-2 text-3xl font-bold">{c.servicesTitle}</h2>
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {c.services.map((s, i) => (
-                <div key={i} className="rounded-2xl border border-line p-6">
-                  <span className="text-sm font-bold text-sand-dark">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-ink-soft">{s.text}</p>
+        <section>
+          <Wave className="text-white" />
+          <div className="bg-white py-16">
+            <div className="container-x">
+              <div className="reveal">
+                <p className="text-sm font-bold text-sand-dark">{c.servicesLabel}</p>
+                <h2 className="mt-2 text-3xl font-bold">{c.servicesTitle}</h2>
+              </div>
+              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {c.services.map((s, i) => (
+                  <div
+                    key={i}
+                    className="reveal group rounded-2xl border border-line p-6 transition hover:-translate-y-1 hover:border-sand hover:shadow-xl"
+                  >
+                    <span className="text-sm font-bold text-sand-dark">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
+                    <p className="mt-2 text-sm leading-7 text-ink-soft">{s.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <Wave flip className="text-white" />
+        </section>
+      )}
+
+      {/* أرقام: تبدأ العد لما يوصل لها الزائر */}
+      {c.sections.stats && c.stats.length > 0 && (
+        <section className="py-10">
+          <Wave className="text-ink" />
+          <div className="bg-ink py-14 text-white">
+            <div className="container-x flex flex-wrap justify-center gap-x-20 gap-y-10 text-center">
+              {c.stats.map((s, i) => (
+                <div key={i} className="reveal">
+                  <p className="text-5xl font-bold text-sand md:text-6xl">
+                    <CountUp value={s.value} />
+                  </p>
+                  <p className="mt-2 text-white/70">{s.label}</p>
                 </div>
               ))}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* أرقام */}
-      {c.sections.stats && c.stats.length > 0 && (
-        <section className="container-x flex flex-wrap justify-center gap-x-20 gap-y-10 py-20 text-center">
-          {c.stats.map((s, i) => (
-            <div key={i}>
-              <p className="text-5xl font-bold text-sand-dark">{s.value}</p>
-              <p className="mt-2 text-ink-soft">{s.label}</p>
-            </div>
-          ))}
+          <Wave flip className="text-ink" />
         </section>
       )}
 
       {/* دعوة للتواصل */}
       {c.sections.cta && (
-      <section className="container-x pb-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-10 text-white md:flex-row md:items-center md:p-14">
+      <section className="container-x py-20">
+        <div className="reveal flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-10 text-white md:flex-row md:items-center md:p-14">
           <div>
             <h2 className="text-3xl font-bold">{c.ctaTitle}</h2>
             <p className="mt-3 text-white/70">{c.ctaText}</p>

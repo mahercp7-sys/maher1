@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { whatsappLink } from "@/lib/site";
 import { cld, getContent } from "@/lib/content";
+import Wave from "./Wave";
 
 const socialLabels = { x: "إكس", instagram: "إنستقرام", snapchat: "سناب شات", tiktok: "تيك توك" } as const;
 
@@ -9,6 +10,8 @@ export default async function Footer() {
   const socials = (Object.keys(socialLabels) as (keyof typeof socialLabels)[]).filter((k) => site.social[k]);
 
   return (
+    <>
+    <Wave className="text-ink" />
     <footer className="bg-ink text-white/80">
       <div className="container-x grid gap-10 py-14 md:grid-cols-3">
         <div>
@@ -80,5 +83,6 @@ export default async function Footer() {
         © {new Date().getFullYear()} {site.name}. جميع الحقوق محفوظة.
       </div>
     </footer>
+    </>
   );
 }

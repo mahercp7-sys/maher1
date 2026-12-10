@@ -27,6 +27,71 @@ body {
   padding-inline: 1.25rem;
 }
 
+/* ===== الحركات: CSS بحت، بدون جافاسكربت (ما تأثر على السرعة) ===== */
+
+/* ظهور العناصر عند النزول: المتصفح يتحكم فيها مباشرة مع التمرير */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+/* دخول الواجهة أول ما تفتح الصفحة */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-in {
+  animation: hero-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-in-2 {
+  animation-delay: 0.08s;
+}
+.hero-in-3 {
+  animation-delay: 0.16s;
+}
+.hero-in-4 {
+  animation-delay: 0.24s;
+}
+
+/* تموج متحرك ببطء */
+@keyframes wave-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.wave-drift {
+  animation: wave-drift 18s linear infinite;
+}
+
+/* احترام إعداد "تقليل الحركة" في الجوال */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .hero-in,
+  .wave-drift {
+    animation: none !important;
+  }
+}
+
 /* إخفاء سهم details في قائمة الجوال */
 summary::-webkit-details-marker {
   display: none;
