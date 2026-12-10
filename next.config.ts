@@ -3,8 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    formats: ["image/avif", "image/webp"],
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    // الصور تتجهز في Cloudinary مباشرة (أسرع، وما تستهلك من حصة Vercel)
+    loader: "custom",
+    loaderFile: "./lib/cloudinary-loader.ts",
   },
 };
 

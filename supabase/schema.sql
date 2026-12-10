@@ -12,7 +12,8 @@ create table if not exists public.properties (
   area        numeric not null check (area > 0),
   bedrooms    int,
   bathrooms   int,
-  image       text,                            -- رابط الصورة من Cloudinary
+  image       text,                            -- الصورة الرئيسية: رابط من Cloudinary
+  images      text[] not null default '{}',    -- صور المعرض: روابط من Cloudinary
   featured    boolean not null default false,  -- يظهر في الرئيسية
   published   boolean not null default true,   -- false = مخفي عن الموقع
   description text not null default '',

@@ -13,7 +13,8 @@ export type Property = {
   area: number;
   bedrooms?: number | null;
   bathrooms?: number | null;
-  image?: string | null;
+  image?: string | null; // الصورة الرئيسية (رابط Cloudinary)
+  images?: string[] | null; // صور المعرض
   featured?: boolean;
   description: string;
   features: string[];

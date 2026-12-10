@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PropertyImage from "@/components/PropertyImage";
@@ -42,6 +43,29 @@ export default async function PropertyPage({ params }: Props) {
       <div className="relative mt-6 aspect-[16/7] overflow-hidden rounded-3xl">
         <PropertyImage property={p} priority sizes="100vw" />
       </div>
+
+      {/* معرض الصور: الضغط على الصورة يفتحها بحجم كامل */}
+      {p.images && p.images.length > 0 && (
+        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {p.images.map((src, i) => (
+            <a
+              key={src}
+              href={src}
+              target="_blank"
+              rel="noopener"
+              className="relative aspect-square overflow-hidden rounded-xl"
+            >
+              <Image
+                src={src}
+                alt={`${p.title} - صورة ${i + 1}`}
+                fill
+                sizes="(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 33vw"
+                className="object-cover transition hover:scale-105"
+              />
+            </a>
+          ))}
+        </div>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div>
