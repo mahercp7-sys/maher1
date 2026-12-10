@@ -19,8 +19,8 @@ export default async function ContactPage() {
 
   return (
     <div className="container-x py-14">
-      <h1 className="text-4xl font-bold">{site.contactTitle}</h1>
-      <p className="mt-3 text-ink-soft">{site.contactText}</p>
+      <h1 className="hero-in text-4xl font-bold">{site.contactTitle}</h1>
+      <p className="hero-in hero-in-2 mt-3 text-ink-soft">{site.contactText}</p>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {cards.map((c) => (
           <a
@@ -28,7 +28,7 @@ export default async function ContactPage() {
             href={c.href}
             target={c.href.startsWith("http") ? "_blank" : undefined}
             rel="noopener"
-            className="rounded-2xl border border-line bg-white p-8 transition hover:border-sand hover:shadow-lg"
+            className="reveal rounded-2xl border border-line bg-white p-8 transition hover:-translate-y-1 hover:border-sand hover:shadow-lg"
           >
             <p className="text-sm text-ink-soft">{c.label}</p>
             <p className="mt-2 text-xl font-bold" dir={"ltr" in c && c.ltr ? "ltr" : undefined}>

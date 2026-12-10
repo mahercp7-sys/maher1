@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BrandFont from "@/components/BrandFont";
+import RevealScript from "@/components/RevealScript";
 import { cld, getContent, isHex, themeVars } from "@/lib/content";
 import "./globals.css";
 
@@ -43,10 +44,11 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = await getContent();
   return (
-    <html lang="ar" dir="rtl" className={font.variable} style={themeVars(c)}>
+    <html lang="ar" dir="rtl" className={font.variable} style={themeVars(c)} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <BrandFont c={c} />
+        <RevealScript />
       </head>
       <body className="font-sans">
         <Header />

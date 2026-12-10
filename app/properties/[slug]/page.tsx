@@ -41,7 +41,7 @@ export default async function PropertyPage({ params }: Props) {
         → رجوع للعقارات
       </Link>
 
-      <div className="relative mt-6 aspect-[16/7] overflow-hidden rounded-3xl">
+      <div className="hero-in relative mt-6 aspect-[16/7] overflow-hidden rounded-3xl">
         <PropertyImage property={p} priority sizes="100vw" />
       </div>
 
@@ -78,7 +78,7 @@ export default async function PropertyPage({ params }: Props) {
             {p.district}، {p.city}
           </p>
 
-          <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <dl className="reveal mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {facts.map((f) => (
               <div key={f.label} className="rounded-2xl border border-line bg-white p-4">
                 <dt className="text-xs text-ink-soft">{f.label}</dt>

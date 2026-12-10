@@ -50,7 +50,9 @@ export default function PropertiesExplorer({ items }: { items: Property[] }) {
       {results.length ? (
         <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((p) => (
-            <PropertyCard key={p.slug} property={p} />
+            <div key={p.slug} className="reveal">
+              <PropertyCard property={p} />
+            </div>
           ))}
         </div>
       ) : (

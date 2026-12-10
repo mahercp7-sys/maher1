@@ -14,8 +14,8 @@ export default async function PropertiesPage() {
   const properties = await getProperties();
   return (
     <div className="container-x py-14">
-      <h1 className="text-3xl font-bold">العقارات</h1>
-      <p className="mt-2 text-ink-soft">فلتر حسب اللي يناسبك</p>
+      <h1 className="hero-in text-3xl font-bold">العقارات</h1>
+      <p className="hero-in hero-in-2 mt-2 text-ink-soft">فلتر حسب اللي يناسبك</p>
       <div className="mt-8">
         <Suspense>
           <PropertiesExplorer items={properties} />
