@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { site } from "@/lib/site";
+import { getContent } from "@/lib/content";
 import "./globals.css";
 
 const font = IBM_Plex_Sans_Arabic({
@@ -12,11 +12,19 @@ const font = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
 });
 
-export const metadata: Metadata = {
-  title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
-  description: site.description,
-  openGraph: { locale: "ar_SA", siteName: site.name, type: "website" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getContent();
+  return {
+    title: { default: `${c.name} | ${c.heroTitle}`, template: `%s | ${c.name}` },
+    description: c.description,
+    openGraph: {
+      locale: "ar_SA",
+      siteName: c.name,
+      type: "website",
+      ...(c.heroImage && { images: [c.heroImage.replace("/upload/", "/upload/f_auto,q_auto,c_fill,w_1200,h_630/")] }),
+    },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#0b1f33" };
 

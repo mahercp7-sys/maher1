@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PropertyImage from "@/components/PropertyImage";
 import { formatPrice, getProperties, getProperty } from "@/lib/properties";
-import { site, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
+import { getContent } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PropertyPage({ params }: Props) {
-  const p = await getProperty((await params).slug);
+  const [p, site] = await Promise.all([getProperty((await params).slug), getContent()]);
   if (!p) notFound();
 
   const facts = [
@@ -106,7 +107,7 @@ export default async function PropertyPage({ params }: Props) {
           </p>
           {p.purpose === "إيجار" && <p className="text-sm text-white/60">سنوياً</p>}
           <a
-            href={whatsappLink(`السلام عليكم، أبغى أستفسر عن: ${p.title}`)}
+            href={whatsappLink(site.whatsapp, `السلام عليكم، أبغى أستفسر عن: ${p.title}`)}
             target="_blank"
             rel="noopener"
             className="mt-8 block rounded-full bg-sand py-3 text-center font-bold text-ink transition hover:bg-white"

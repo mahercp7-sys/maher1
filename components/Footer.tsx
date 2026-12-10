@@ -1,14 +1,35 @@
 import Link from "next/link";
-import { nav, site, whatsappLink } from "@/lib/site";
+import { nav, whatsappLink } from "@/lib/site";
+import { getContent } from "@/lib/content";
 
-export default function Footer() {
+const socialLabels = { x: "إكس", instagram: "إنستقرام", snapchat: "سناب شات", tiktok: "تيك توك" } as const;
+
+export default async function Footer() {
+  const site = await getContent();
+  const socials = (Object.keys(socialLabels) as (keyof typeof socialLabels)[]).filter((k) => site.social[k]);
+
   return (
     <footer className="bg-ink text-white/80">
       <div className="container-x grid gap-10 py-14 md:grid-cols-3">
         <div>
           <p className="text-xl font-bold text-white">{site.name}</p>
           <p className="mt-3 text-sm leading-7">{site.description}</p>
-          <p className="mt-3 text-xs text-white/50">{site.license}</p>
+          {site.license && <p className="mt-3 text-xs text-white/50">{site.license}</p>}
+          {socials.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {socials.map((k) => (
+                <a
+                  key={k}
+                  href={site.social[k]}
+                  target="_blank"
+                  rel="noopener"
+                  className="rounded-full border border-white/20 px-3 py-1 text-xs hover:border-sand hover:text-sand"
+                >
+                  {socialLabels[k]}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <p className="mb-4 font-bold text-white">روابط سريعة</p>
@@ -31,15 +52,17 @@ export default function Footer() {
               </a>
             </li>
             <li>
-              <a href={whatsappLink()} className="hover:text-sand" target="_blank" rel="noopener">
+              <a href={whatsappLink(site.whatsapp)} className="hover:text-sand" target="_blank" rel="noopener">
                 واتساب
               </a>
             </li>
-            <li>
-              <a href={`mailto:${site.email}`} className="hover:text-sand">
-                {site.email}
-              </a>
-            </li>
+            {site.email && (
+              <li>
+                <a href={`mailto:${site.email}`} className="hover:text-sand">
+                  {site.email}
+                </a>
+              </li>
+            )}
             <li>{site.address}</li>
           </ul>
         </div>

@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { site, whatsappLink } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import { whatsappLink } from "@/lib/site";
 
-export const metadata: Metadata = { title: "تواصل معنا", description: `تواصل مع ${site.name}` };
+export const revalidate = 60;
 
-export default function ContactPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getContent();
+  return { title: "تواصل معنا", description: `تواصل مع ${site.name}` };
+}
+
+export default async function ContactPage() {
+  const site = await getContent();
   const cards = [
-    { label: "واتساب", value: "راسلنا الحين", href: whatsappLink("السلام عليكم") },
+    { label: "واتساب", value: "راسلنا الحين", href: whatsappLink(site.whatsapp, "السلام عليكم") },
     { label: "الجوال", value: site.phone, href: `tel:${site.phone}`, ltr: true },
-    { label: "البريد", value: site.email, href: `mailto:${site.email}` },
+    ...(site.email ? [{ label: "البريد", value: site.email, href: `mailto:${site.email}` }] : []),
   ];
 
   return (
@@ -24,7 +31,7 @@ export default function ContactPage() {
             className="rounded-2xl border border-line bg-white p-8 transition hover:border-sand hover:shadow-lg"
           >
             <p className="text-sm text-ink-soft">{c.label}</p>
-            <p className="mt-2 text-xl font-bold" dir={c.ltr ? "ltr" : undefined}>
+            <p className="mt-2 text-xl font-bold" dir={"ltr" in c && c.ltr ? "ltr" : undefined}>
               {c.value}
             </p>
           </a>

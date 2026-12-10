@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { nav, site, whatsappLink } from "@/lib/site";
+import { nav, whatsappLink } from "@/lib/site";
+import { getContent } from "@/lib/content";
 
-export default function Header() {
+export default async function Header() {
+  const site = await getContent();
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-white backdrop-blur">
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
-          <span className="grid size-9 place-items-center rounded-lg bg-sand text-ink">م</span>
+          <span className="grid size-9 place-items-center rounded-lg bg-sand text-ink">{site.shortName.charAt(0)}</span>
           {site.shortName}
         </Link>
 
@@ -19,7 +21,7 @@ export default function Header() {
         </nav>
 
         <a
-          href={whatsappLink("السلام عليكم، أبغى أستفسر عن عقار")}
+          href={whatsappLink(site.whatsapp, "السلام عليكم، أبغى أستفسر عن عقار")}
           target="_blank"
           rel="noopener"
           className="hidden rounded-full bg-sand px-5 py-2 text-sm font-bold text-ink transition hover:bg-white md:inline-block"

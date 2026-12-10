@@ -22,7 +22,17 @@ async function shrink(file: File, maxSide = 2400): Promise<Blob> {
 
 const thumb = (url: string) => url.replace("/upload/", "/upload/f_auto,q_auto,c_fill,w_300,h_300/");
 
-export default function ImageUploader({ initial }: { initial: string[] }) {
+export default function ImageUploader({
+  initial,
+  name = "images",
+  max = 30,
+  hint = "تقدر تختار أكثر من صورة مرة وحدة. أول صورة هي اللي تظهر في البطاقة.",
+}: {
+  initial: string[];
+  name?: string;
+  max?: number;
+  hint?: string;
+}) {
   const [images, setImages] = useState<string[]>(initial);
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState("");
@@ -48,7 +58,8 @@ export default function ImageUploader({ initial }: { initial: string[] }) {
           });
           const json = await res.json();
           if (!res.ok) throw new Error(json.error?.message ?? "فشل الرفع");
-          setImages((prev) => [...prev, json.secure_url]);
+          // لو الحد صورة وحدة (مثل الخلفية) الجديدة تستبدل القديمة
+          setImages((prev) => (max === 1 ? [json.secure_url] : [...prev, json.secure_url].slice(0, max)));
           setUploading((n) => n - 1);
         }),
       );
@@ -65,14 +76,14 @@ export default function ImageUploader({ initial }: { initial: string[] }) {
 
   return (
     <div>
-      <input type="hidden" name="images" value={JSON.stringify(images)} />
+      <input type="hidden" name={name} value={JSON.stringify(images)} />
 
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {images.map((url, i) => (
           <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-line">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={thumb(url)} alt="" className="size-full object-cover" />
-            {i === 0 && (
+            {i === 0 && max > 1 && (
               <span className="absolute right-1 top-1 rounded-full bg-sand px-2 py-0.5 text-xs font-bold">الرئيسية</span>
             )}
             <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/60 p-1 text-xs text-white">
@@ -96,7 +107,7 @@ export default function ImageUploader({ initial }: { initial: string[] }) {
           disabled={uploading > 0}
           className="grid aspect-square place-items-center rounded-xl border-2 border-dashed border-line text-sm text-ink-soft hover:border-sand disabled:opacity-60"
         >
-          {uploading > 0 ? `جاري رفع ${uploading}...` : "+ إضافة صور"}
+          {uploading > 0 ? `جاري رفع ${uploading}...` : max === 1 ? (images.length ? "تغيير الصورة" : "+ اختر صورة") : "+ إضافة صور"}
         </button>
       </div>
 
@@ -104,12 +115,12 @@ export default function ImageUploader({ initial }: { initial: string[] }) {
         ref={input}
         type="file"
         accept="image/*"
-        multiple
+        multiple={max > 1}
         hidden
         onChange={(e) => upload(e.target.files)}
       />
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 text-xs text-ink-soft">تقدر تختار أكثر من صورة مرة وحدة. أول صورة هي اللي تظهر في البطاقة.</p>
+      <p className="mt-2 text-xs text-ink-soft">{hint}</p>
     </div>
   );
 }

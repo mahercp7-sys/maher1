@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, checkPassword, requireAdmin, sessionToken } from "@/lib/admin-auth";
 import { adminFetch } from "@/lib/supabase-admin";
+import type { SiteContent } from "@/lib/content";
 
 // ===== الدخول والخروج =====
 
@@ -116,6 +117,39 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
 
   revalidatePath("/", "layout"); // يحدث الموقع فوراً
   redirect("/admin");
+}
+
+// ===== محتوى الصفحة الرئيسية ومعلومات المكتب =====
+
+export type ContentState = { error?: string; ok?: boolean } | undefined;
+
+export async function saveContent(_: ContentState, formData: FormData): Promise<ContentState> {
+  await requireAdmin();
+  let data: SiteContent;
+  try {
+    data = JSON.parse(String(formData.get("data")));
+  } catch {
+    return { error: "البيانات غير صالحة" };
+  }
+  const hero: string[] = JSON.parse(String(formData.get("heroImage") || "[]"));
+  data.heroImage = hero[0] ?? null;
+  data.services = data.services.filter((s) => s.title.trim());
+  data.stats = data.stats.filter((s) => s.value.trim() && s.label.trim());
+
+  if (!data.name.trim()) return { error: "اكتب اسم المكتب" };
+  if (!data.whatsapp.replace(/\D/g, "")) return { error: "اكتب رقم الواتساب" };
+
+  try {
+    await adminFetch("site_content", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ id: 1, data, updated_at: new Date().toISOString() }),
+    });
+  } catch (e) {
+    return { error: `ما انحفظ: ${String(e)}` };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 export async function deleteProperty(formData: FormData) {

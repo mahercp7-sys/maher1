@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { site } from "@/lib/site";
+import { getContent } from "@/lib/content";
 
-export const metadata: Metadata = { title: "من نحن", description: site.description };
+export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "من نحن", description: (await getContent()).description };
+}
 
 const values = [
   { title: "الثقة", text: "نتعامل بشفافية كاملة في الأسعار والعقود والتفاصيل." },
@@ -9,7 +13,8 @@ const values = [
   { title: "السرعة", text: "نرد عليك بسرعة ونختصر عليك وقت البحث والإجراءات." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const site = await getContent();
   return (
     <div className="container-x py-14">
       <p className="text-sm font-bold text-sand-dark">من نحن</p>
