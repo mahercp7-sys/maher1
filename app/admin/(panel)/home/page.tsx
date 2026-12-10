@@ -4,7 +4,22 @@ import ContentForm from "./ContentForm";
 
 export default async function EditHome() {
   // نقرأ مباشرة بدون كاش عشان تشوف آخر نسخة محفوظة
-  const rows: { data: Partial<SiteContent> }[] = await adminFetch("site_content?id=eq.1&select=data");
+  let rows: { data: Partial<SiteContent> }[];
+  try {
+    rows = await adminFetch("site_content?id=eq.1&select=data");
+  } catch (e) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
+        <p className="font-bold">جدول المحتوى غير موجود في قاعدة البيانات</p>
+        <p className="mt-2 text-sm">
+          شغّل ملف <code>supabase/004_site_content.sql</code> في Supabase ← SQL Editor، وبعدها حدّث الصفحة.
+        </p>
+        <p className="mt-3 text-xs opacity-70" dir="ltr">
+          {String(e).slice(0, 200)}
+        </p>
+      </div>
+    );
+  }
   const data = rows[0]?.data ?? {};
   const content: SiteContent = {
     ...defaultContent,
