@@ -15,13 +15,13 @@ export default async function Footer() {
     <footer className="bg-ink text-white/80">
       <div className="container-x grid gap-10 py-14 md:grid-cols-3">
         <div>
-          {site.logo && (
+          {(site.footerLogo ?? site.logo) && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={cld(site.logo, "f_auto,q_auto,h_112")}
-              alt=""
+              src={cld((site.footerLogo ?? site.logo)!, "f_auto,q_auto,h_224")}
+              alt={site.name}
               loading="lazy"
-              className="mb-4 h-14 w-auto max-w-48 object-contain"
+              className="mb-5 h-24 w-auto max-w-48 object-contain"
             />
           )}
           <p className="text-xl font-bold text-white">{site.name}</p>
@@ -35,7 +35,7 @@ export default async function Footer() {
                   href={site.social[k]}
                   target="_blank"
                   rel="noopener"
-                  className="rounded-full border border-white/20 px-3 py-1 text-xs hover:border-sand hover:text-sand"
+                  className="rounded-full border border-white/20 px-3 py-1 text-xs hover:border-glow hover:text-glow"
                 >
                   {socialLabels[k]}
                 </a>
@@ -48,7 +48,7 @@ export default async function Footer() {
           <ul className="space-y-2 text-sm">
             {site.nav.map((item, i) => (
               <li key={i}>
-                <Link href={item.href} className="hover:text-sand">
+                <Link href={item.href} className="hover:text-glow">
                   {item.label}
                 </Link>
               </li>
@@ -59,18 +59,18 @@ export default async function Footer() {
           <p className="mb-4 font-bold text-white">تواصل معنا</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <a href={`tel:${site.phone}`} className="hover:text-sand" dir="ltr">
+              <a href={`tel:${site.phone}`} className="hover:text-glow" dir="ltr">
                 {site.phone}
               </a>
             </li>
             <li>
-              <a href={whatsappLink(site.whatsapp)} className="hover:text-sand" target="_blank" rel="noopener">
+              <a href={whatsappLink(site.whatsapp)} className="hover:text-glow" target="_blank" rel="noopener">
                 واتساب
               </a>
             </li>
             {site.email && (
               <li>
-                <a href={`mailto:${site.email}`} className="hover:text-sand">
+                <a href={`mailto:${site.email}`} className="hover:text-glow">
                   {site.email}
                 </a>
               </li>

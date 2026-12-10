@@ -7,8 +7,16 @@ export type Stat = { value: string; label: string };
 export type NavLink = { label: string; href: string };
 
 export type SiteContent = {
-  // الهوية
-  logo: string | null;
+  // الهوية (كل الملفات في Cloudinary)
+  logo: string | null; // شعار الهيدر
+  showNameWithLogo: boolean; // يكتب اسم المكتب جنب الشعار
+  footerLogo: string | null; // شعار الفوتر (الكامل)
+  icon: string | null; // أيقونة المتصفح
+  decorImage: string | null; // عنصر جرافيكي كبير في الواجهة
+  patternImage: string | null; // نقشة تتكرر في خلفية الأقسام الغامقة
+  fontName: string;
+  fontRegular: string | null; // ملف الخط العادي
+  fontBold: string | null; // ملف الخط العريض
   colors: { primary: string; accent: string; background: string };
   // الهيدر
   nav: NavLink[];
@@ -49,8 +57,28 @@ export type SiteContent = {
   ctaButton: string;
 };
 
+// الحقول اللي قيمتها ملف مرفوع (صورة أو خط)
+export const ASSET_FIELDS = [
+  "logo",
+  "footerLogo",
+  "icon",
+  "heroImage",
+  "decorImage",
+  "patternImage",
+  "fontRegular",
+  "fontBold",
+] as const;
+
 export const defaultContent: SiteContent = {
   logo: null,
+  showNameWithLogo: true,
+  footerLogo: null,
+  icon: null,
+  decorImage: null,
+  patternImage: null,
+  fontName: "",
+  fontRegular: null,
+  fontBold: null,
   colors: { primary: "#0b1f33", accent: "#c8a96a", background: "#f7f5f0" },
   nav: [
     { label: "الرئيسية", href: "/" },
@@ -140,17 +168,32 @@ export const cld = (url: string, t: string) => url.replace("/upload/", `/upload/
 
 export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
 
-// متغيرات الألوان اللي يستخدمها كل الموقع
-export function themeVars(colors: SiteContent["colors"]): CSSProperties {
+// إضاءة اللون (0 غامق ← 1 فاتح)
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+// متغيرات الألوان والخط اللي يستخدمها كل الموقع
+export function themeVars(c: SiteContent): CSSProperties {
+  const { colors } = c;
   const p = isHex(colors.primary) ? colors.primary : defaultContent.colors.primary;
   const a = isHex(colors.accent) ? colors.accent : defaultContent.colors.accent;
   const b = isHex(colors.background) ? colors.background : defaultContent.colors.background;
   return {
+    ...(c.fontRegular && { "--font-brand": '"BrandFont"' }),
+    // لون الكتابة فوق أزرار لون التمييز: أبيض لو اللون غامق، وغامق لو فاتح
+    "--color-on-sand": luminance(a) < 0.35 ? "#ffffff" : p,
     "--color-ink": p,
     "--color-ink-soft": `color-mix(in oklab, ${p} 70%, white)`,
     "--color-sand": a,
     "--color-sand-dark": `color-mix(in oklab, ${a} 78%, black)`,
     "--color-paper": b,
     "--color-line": `color-mix(in oklab, ${b} 88%, ${p})`,
+    // لون فاتح من لون التمييز: للنصوص فوق الخلفيات الغامقة
+    "--color-glow": `color-mix(in oklab, ${a} 45%, white)`,
   } as CSSProperties;
 }

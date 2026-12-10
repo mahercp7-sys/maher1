@@ -7,7 +7,9 @@
   --color-sand-dark: #a88a4e;
   --color-paper: #f7f5f0;
   --color-line: #e6e1d6;
-  --font-sans: var(--font-arabic), system-ui, sans-serif;
+  --color-glow: #e4d4b4;
+  --color-on-sand: #0b1f33;
+  --font-sans: var(--font-brand, var(--font-arabic)), var(--font-arabic), system-ui, sans-serif;
 }
 
 html {
@@ -83,10 +85,25 @@ body {
   animation: wave-drift 18s linear infinite;
 }
 
+/* العنصر الجرافيكي في الواجهة يطفو ببطء */
+@keyframes decor-float {
+  0%,
+  100% {
+    transform: translateY(-50%) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-53%) rotate(3deg);
+  }
+}
+.decor-float {
+  animation: decor-float 14s ease-in-out infinite;
+}
+
 /* احترام إعداد "تقليل الحركة" في الجوال */
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .hero-in,
+  .decor-float,
   .wave-drift {
     animation: none !important;
   }

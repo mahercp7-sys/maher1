@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { adminFetch } from "@/lib/supabase-admin";
+import { requireAdmin } from "@/lib/admin-auth";
 import { formatPrice } from "@/lib/properties";
 
 type Row = {
@@ -16,15 +16,19 @@ type Row = {
 };
 
 export default async function AdminHome() {
-  const rows: Row[] = await adminFetch(
-    "properties?select=id,title,type,purpose,district,price,image,featured,published&order=created_at.desc",
-  );
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from("properties")
+    .select("id,title,type,purpose,district,price,image,featured,published")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  const rows = data as Row[];
 
   return (
     <>
       <div className="flex items-center justify-between gap-4">
         <p className="text-ink-soft">{rows.length} عقار</p>
-        <Link href="/admin/new" className="rounded-full bg-sand px-6 py-3 font-bold text-ink hover:bg-sand-dark">
+        <Link href="/admin/new" className="rounded-full bg-sand px-6 py-3 font-bold text-on-sand hover:bg-sand-dark">
           + إضافة عقار
         </Link>
       </div>

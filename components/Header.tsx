@@ -11,15 +11,21 @@ export default async function Header() {
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
           {site.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cld(site.logo, "f_auto,q_auto,h_96")}
-              alt={site.name}
-              className="h-10 w-auto max-w-40 object-contain"
-            />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cld(site.logo, "f_auto,q_auto,h_96")}
+                alt={site.name}
+                fetchPriority="high"
+                className="h-9 w-auto max-w-44 object-contain"
+              />
+              {site.showNameWithLogo && (
+                <span className="border-s border-white/20 ps-3 text-base leading-tight">{site.shortName}</span>
+              )}
+            </>
           ) : (
             <>
-              <span className="grid size-9 place-items-center rounded-lg bg-sand text-ink">{site.shortName.charAt(0)}</span>
+              <span className="grid size-9 place-items-center rounded-lg bg-sand text-on-sand">{site.shortName.charAt(0)}</span>
               {site.shortName}
             </>
           )}
@@ -31,7 +37,7 @@ export default async function Header() {
               key={i}
               href={item.href}
               target={external(item.href) ? "_blank" : undefined}
-              className="text-white/80 transition hover:text-sand"
+              className="text-white/80 transition hover:text-glow"
             >
               {item.label}
             </Link>
@@ -43,7 +49,7 @@ export default async function Header() {
             href={whatsappLink(site.whatsapp, "السلام عليكم، أبغى أستفسر عن عقار")}
             target="_blank"
             rel="noopener"
-            className="hidden rounded-full bg-sand px-5 py-2 text-sm font-bold text-ink transition hover:bg-white md:inline-block"
+            className="hidden rounded-full bg-sand px-5 py-2 text-sm font-bold text-on-sand transition hover:bg-white hover:text-ink md:inline-block"
           >
             {site.headerButton.text}
           </a>
@@ -63,7 +69,7 @@ export default async function Header() {
                 href={whatsappLink(site.whatsapp)}
                 target="_blank"
                 rel="noopener"
-                className="mt-1 rounded-lg bg-sand px-3 py-2 text-center font-bold"
+                className="mt-1 rounded-lg bg-sand px-3 py-2 text-center font-bold text-on-sand"
               >
                 {site.headerButton.text}
               </a>

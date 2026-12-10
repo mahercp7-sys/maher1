@@ -21,7 +21,9 @@ async function shrink(file: File, maxSide = 2400): Promise<Blob> {
 }
 
 const thumb = (url: string, contain?: boolean) =>
-  url.replace("/upload/", `/upload/f_auto,q_auto,${contain ? "c_pad,b_white" : "c_fill"},w_300,h_300/`);
+  url.replace("/upload/", `/upload/f_auto,q_auto,${contain ? "c_fit" : "c_fill"},w_300,h_300/`);
+
+const fileName = (url: string) => decodeURIComponent(url.split("/").pop() ?? "");
 
 export default function ImageUploader({
   initial,
@@ -29,12 +31,18 @@ export default function ImageUploader({
   max = 30,
   hint = "تقدر تختار أكثر من صورة مرة وحدة. أول صورة هي اللي تظهر في البطاقة.",
   contain,
+  dark,
+  folder = "properties",
+  kind = "image",
 }: {
   initial: string[];
   name?: string;
   max?: number;
   hint?: string;
   contain?: boolean; // يعرض الصورة كاملة بدون قص (للوقو)
+  dark?: boolean; // خلفية غامقة للمعاينة (للشعارات البيضاء)
+  folder?: "properties" | "brand";
+  kind?: "image" | "font";
 }) {
   const [images, setImages] = useState<string[]>(initial);
   const [uploading, setUploading] = useState(0);
@@ -46,16 +54,16 @@ export default function ImageUploader({
     setError("");
     setUploading(files.length);
     try {
-      const sig = await signUpload();
+      const sig = await signUpload(folder);
       await Promise.all(
         Array.from(files).map(async (file) => {
           const body = new FormData();
-          body.append("file", await shrink(file));
+          body.append("file", kind === "image" ? await shrink(file) : file);
           body.append("api_key", sig.apiKey);
           body.append("timestamp", String(sig.timestamp));
           body.append("signature", sig.signature);
           body.append("folder", sig.folder);
-          const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, {
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/${kind === "font" ? "raw" : "image"}/upload`, {
             method: "POST",
             body,
           });
@@ -83,9 +91,21 @@ export default function ImageUploader({
 
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {images.map((url, i) => (
-          <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-line">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb(url, contain)} alt="" className="size-full object-cover" />
+          <div
+            key={url}
+            className={`group relative aspect-square overflow-hidden rounded-xl border border-line ${dark ? "bg-ink" : "bg-white"}`}
+          >
+            {kind === "font" ? (
+              <div className="grid size-full place-items-center p-2 text-center text-xs" dir="ltr">
+                <span>
+                  <span className="block text-2xl">Aa</span>
+                  {fileName(url)}
+                </span>
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={thumb(url, contain)} alt="" className={`size-full ${contain ? "object-contain p-3" : "object-cover"}`} />
+            )}
             {i === 0 && max > 1 && (
               <span className="absolute right-1 top-1 rounded-full bg-sand px-2 py-0.5 text-xs font-bold">الرئيسية</span>
             )}
@@ -117,7 +137,7 @@ export default function ImageUploader({
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept={kind === "font" ? ".ttf,.otf,.woff,.woff2" : "image/*"}
         multiple={max > 1}
         hidden
         onChange={(e) => upload(e.target.files)}

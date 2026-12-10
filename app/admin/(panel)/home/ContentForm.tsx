@@ -159,14 +159,63 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
       {/* ===== الهوية والألوان ===== */}
       <div className={show("brand")}>
         <section className={card}>
-          <h2 className="mb-4 text-lg font-bold">اللوقو</h2>
-          <ImageUploader
-            initial={c.logo ? [c.logo] : []}
-            name="logo"
-            max={1}
-            contain
-            hint="يفضّل PNG بخلفية شفافة وبلون فاتح (لأنه يظهر على الهيدر الغامق). يصير كمان أيقونة الموقع في المتصفح."
-          />
+          <h2 className="mb-1 text-lg font-bold">الشعارات</h2>
+          <p className="mb-5 text-xs text-ink-soft">كل الملفات تنحفظ في Cloudinary (مجلد brand). يفضّل SVG أو PNG بخلفية شفافة.</p>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div>
+              <label className={label}>شعار الهيدر (فاتح، يظهر على الغامق)</label>
+              <ImageUploader initial={c.logo ? [c.logo] : []} name="logo" max={1} contain dark folder="brand" hint="" />
+              <div className="mt-3">
+                <Toggle checked={c.showNameWithLogo} onChange={(v) => set("showNameWithLogo", v)}>
+                  اكتب الاسم المختصر جنب الشعار
+                </Toggle>
+              </div>
+            </div>
+            <div>
+              <label className={label}>شعار الفوتر (الشعار الكامل)</label>
+              <ImageUploader initial={c.footerLogo ? [c.footerLogo] : []} name="footerLogo" max={1} contain dark folder="brand" hint="" />
+            </div>
+            <div>
+              <label className={label}>أيقونة المتصفح</label>
+              <ImageUploader initial={c.icon ? [c.icon] : []} name="icon" max={1} contain folder="brand" hint="تظهر في تبويب المتصفح وعلى شاشة الجوال" />
+            </div>
+          </div>
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-1 text-lg font-bold">العناصر الجرافيكية</h2>
+          <p className="mb-5 text-xs text-ink-soft">من دليل الهوية: تعطي الموقع طابعكم الخاص</p>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <label className={label}>عنصر الواجهة (يطفو ببطء في الصفحة الرئيسية)</label>
+              <ImageUploader initial={c.decorImage ? [c.decorImage] : []} name="decorImage" max={1} contain dark folder="brand" hint="" />
+            </div>
+            <div>
+              <label className={label}>النقشة (خلفية قسم الأرقام)</label>
+              <ImageUploader initial={c.patternImage ? [c.patternImage] : []} name="patternImage" max={1} contain dark folder="brand" hint="" />
+            </div>
+          </div>
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-1 text-lg font-bold">الخط</h2>
+          <p className="mb-5 text-xs text-ink-soft">
+            ارفع ملفات خط الهوية (TTF أو OTF أو WOFF2). لو ما رفعت شي، الموقع يستخدم خط IBM Plex Sans Arabic.
+          </p>
+          <div className="mb-4 max-w-sm">
+            <label className={label}>اسم الخط (للتذكير)</label>
+            {text("fontName", { placeholder: "Bahij TheSans" })}
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <label className={label}>الوزن العادي (Regular أو Light)</label>
+              <ImageUploader initial={c.fontRegular ? [c.fontRegular] : []} name="fontRegular" max={1} kind="font" folder="brand" hint="" />
+            </div>
+            <div>
+              <label className={label}>الوزن العريض (Bold)</label>
+              <ImageUploader initial={c.fontBold ? [c.fontBold] : []} name="fontBold" max={1} kind="font" folder="brand" hint="" />
+            </div>
+          </div>
         </section>
 
         <section className={card}>

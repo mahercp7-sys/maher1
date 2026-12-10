@@ -102,7 +102,7 @@ export default async function PropertyPage({ params }: Props) {
 
         <aside className="h-fit rounded-3xl bg-ink p-8 text-white lg:sticky lg:top-24">
           <p className="text-sm text-white/60">السعر</p>
-          <p className="mt-1 text-3xl font-bold text-sand">
+          <p className="mt-1 text-3xl font-bold text-glow">
             {formatPrice(p.price)} <span className="text-base">ريال</span>
           </p>
           {p.purpose === "إيجار" && <p className="text-sm text-white/60">سنوياً</p>}
@@ -110,7 +110,7 @@ export default async function PropertyPage({ params }: Props) {
             href={whatsappLink(site.whatsapp, `السلام عليكم، أبغى أستفسر عن: ${p.title}`)}
             target="_blank"
             rel="noopener"
-            className="mt-8 block rounded-full bg-sand py-3 text-center font-bold text-ink transition hover:bg-white"
+            className="mt-8 block rounded-full bg-sand py-3 text-center font-bold text-on-sand transition hover:bg-white hover:text-ink"
           >
             استفسر واتساب
           </a>

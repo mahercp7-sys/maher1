@@ -4,7 +4,7 @@ import PropertyCard from "@/components/PropertyCard";
 import Wave from "@/components/Wave";
 import CountUp from "@/components/CountUp";
 import { getFeaturedProperties } from "@/lib/properties";
-import { getContent } from "@/lib/content";
+import { cld, getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
 
 export const revalidate = 60;
@@ -33,8 +33,18 @@ export default async function Home() {
             }}
           />
         )}
+        {/* عنصر جرافيكي من الهوية (Cloudinary) */}
+        {c.decorImage && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={cld(c.decorImage, "f_auto,q_auto,w_900")}
+            alt=""
+            aria-hidden
+            className="decor-float pointer-events-none absolute -left-24 top-1/2 hidden w-[34rem] -translate-y-1/2 opacity-25 mix-blend-screen md:block lg:-left-10"
+          />
+        )}
         <div className="container-x relative pb-32 pt-24 md:pb-44 md:pt-32">
-          <p className="hero-in text-sm font-bold tracking-wide text-sand">{c.name}</p>
+          <p className="hero-in text-sm font-bold tracking-wide text-glow">{c.name}</p>
           <h1 className="hero-in hero-in-2 mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">{c.heroTitle}</h1>
           <p className="hero-in hero-in-3 mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
 
@@ -57,7 +67,7 @@ export default async function Home() {
                 </option>
               ))}
             </select>
-            <button className="rounded-xl bg-ink px-8 py-3 font-bold text-white transition hover:bg-sand hover:text-ink">
+            <button className="rounded-xl bg-ink px-8 py-3 font-bold text-white transition hover:bg-sand hover:text-on-sand">
               ابحث
             </button>
           </form>
@@ -121,11 +131,21 @@ export default async function Home() {
       {c.sections.stats && c.stats.length > 0 && (
         <section className="py-10">
           <Wave className="text-ink" />
-          <div className="bg-ink py-14 text-white">
-            <div className="container-x flex flex-wrap justify-center gap-x-20 gap-y-10 text-center">
+          <div
+            className="relative bg-ink py-14 text-white"
+            style={
+              c.patternImage
+                ? {
+                    backgroundImage: `linear-gradient(color-mix(in oklab, var(--color-ink) 88%, transparent), color-mix(in oklab, var(--color-ink) 88%, transparent)), url("${cld(c.patternImage, "f_auto,q_auto,w_240")}")`,
+                    backgroundSize: "auto, 120px",
+                  }
+                : undefined
+            }
+          >
+            <div className="container-x relative flex flex-wrap justify-center gap-x-20 gap-y-10 text-center">
               {c.stats.map((s, i) => (
                 <div key={i} className="reveal">
-                  <p className="text-5xl font-bold text-sand md:text-6xl">
+                  <p className="text-5xl font-bold text-glow md:text-6xl">
                     <CountUp value={s.value} />
                   </p>
                   <p className="mt-2 text-white/70">{s.label}</p>
@@ -149,7 +169,7 @@ export default async function Home() {
             href={whatsappLink(c.whatsapp, "السلام عليكم، عندي عقار وأبغى أعرضه عندكم")}
             target="_blank"
             rel="noopener"
-            className="rounded-full bg-sand px-8 py-3 font-bold text-ink transition hover:bg-white"
+            className="rounded-full bg-sand px-8 py-3 font-bold text-on-sand transition hover:bg-white hover:text-ink"
           >
             {c.ctaButton}
           </a>

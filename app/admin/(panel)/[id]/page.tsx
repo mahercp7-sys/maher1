@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
-import { adminFetch } from "@/lib/supabase-admin";
+import { requireAdmin } from "@/lib/admin-auth";
 import PropertyForm, { type EditableProperty } from "../PropertyForm";
 import DeleteButton from "../DeleteButton";
 
 export default async function EditProperty({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const rows: EditableProperty[] = await adminFetch(`properties?id=eq.${id}&select=*`);
-  const property = rows[0];
+  const supabase = await requireAdmin();
+  const { data: property } = await supabase.from("properties").select("*").eq("id", id).maybeSingle<EditableProperty>();
   if (!property) notFound();
 
   return (

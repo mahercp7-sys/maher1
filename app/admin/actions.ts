@@ -1,46 +1,47 @@
 "use server";
 
 import { createHash } from "node:crypto";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE, checkPassword, requireAdmin, sessionToken } from "@/lib/admin-auth";
-import { adminFetch } from "@/lib/supabase-admin";
-import { isHex, type SiteContent } from "@/lib/content";
+import { requireAdmin } from "@/lib/admin-auth";
+import { createClient } from "@/lib/supabase/server";
+import { ASSET_FIELDS, isHex, type SiteContent } from "@/lib/content";
 
-// ===== الدخول والخروج =====
+// ===== الدخول والخروج (Supabase Auth) =====
 
 export async function login(_: unknown, formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!checkPassword(password)) {
-    await new Promise((r) => setTimeout(r, 800)); // يبطئ محاولات التخمين
-    return { error: "كلمة المرور غير صحيحة" };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: "البريد أو كلمة المرور غير صحيحة" };
+
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) {
+    await supabase.auth.signOut();
+    return { error: "هذا الحساب ما عنده صلاحية دخول لوحة التحكم" };
   }
-  (await cookies()).set(ADMIN_COOKIE, sessionToken(), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
   redirect("/admin");
 }
 
 export async function logout() {
-  (await cookies()).delete(ADMIN_COOKIE);
+  const supabase = await createClient();
+  await supabase.auth.signOut();
   redirect("/admin/login");
 }
 
-// ===== رفع الصور: توقيع يسمح للمتصفح يرفع لـ Cloudinary مباشرة =====
+// ===== رفع الملفات: توقيع يسمح للمتصفح يرفع لـ Cloudinary مباشرة =====
 
-export async function signUpload() {
+const FOLDERS = ["properties", "brand"] as const;
+
+export async function signUpload(folder: (typeof FOLDERS)[number] = "properties") {
   await requireAdmin();
+  if (!FOLDERS.includes(folder)) throw new Error("مجلد غير مسموح");
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
   if (!cloudName || !apiKey || !apiSecret) throw new Error("مفاتيح Cloudinary ناقصة");
 
-  const folder = "properties";
   const timestamp = Math.round(Date.now() / 1000);
   const signature = createHash("sha1")
     .update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`)
@@ -58,7 +59,7 @@ const num = (v: FormDataEntryValue | null) => {
 export type SaveState = { error?: string } | undefined;
 
 export async function saveProperty(_: SaveState, formData: FormData): Promise<SaveState> {
-  await requireAdmin();
+  const supabase = await requireAdmin();
 
   const id = String(formData.get("id") ?? "");
   const images: string[] = JSON.parse(String(formData.get("images") || "[]"));
@@ -80,7 +81,7 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
     title,
     type: String(formData.get("type")),
     purpose: String(formData.get("purpose")),
-    city: String(formData.get("city") ?? "").trim() || "الرياض",
+    city: String(formData.get("city") ?? "").trim() || "جدة",
     district: String(formData.get("district") ?? "").trim(),
     price,
     area,
@@ -99,42 +100,48 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
 
   if (!row.district) return { error: "اكتب الحي" };
 
-  try {
-    if (id) {
-      await adminFetch(`properties?id=eq.${Number(id)}`, {
-        method: "PATCH",
-        body: JSON.stringify(slugInput ? { ...row, slug: slugInput } : row),
-      });
-    } else {
-      const slug = slugInput || `p-${Date.now().toString(36)}`;
-      await adminFetch("properties", { method: "POST", body: JSON.stringify({ ...row, slug }) });
-    }
-  } catch (e) {
-    const msg = String(e);
-    if (msg.includes("23505")) return { error: "الرابط (slug) مستخدم لعقار ثاني، اختر غيره" };
-    return { error: `ما انحفظ: ${msg}` };
+  const { error } = id
+    ? await supabase
+        .from("properties")
+        .update(slugInput ? { ...row, slug: slugInput } : row)
+        .eq("id", Number(id))
+    : await supabase.from("properties").insert({ ...row, slug: slugInput || `p-${Date.now().toString(36)}` });
+
+  if (error) {
+    if (error.code === "23505") return { error: "الرابط (slug) مستخدم لعقار ثاني، اختر غيره" };
+    return { error: `ما انحفظ: ${error.message}` };
   }
 
   revalidatePath("/", "layout"); // يحدث الموقع فوراً
   redirect("/admin");
 }
 
-// ===== محتوى الصفحة الرئيسية ومعلومات المكتب =====
+export async function deleteProperty(formData: FormData) {
+  const supabase = await requireAdmin();
+  await supabase.from("properties").delete().eq("id", Number(formData.get("id")));
+  revalidatePath("/", "layout");
+  redirect("/admin");
+}
+
+// ===== تصميم ومحتوى الموقع =====
 
 export type ContentState = { error?: string; ok?: boolean } | undefined;
 
 export async function saveContent(_: ContentState, formData: FormData): Promise<ContentState> {
-  await requireAdmin();
+  const supabase = await requireAdmin();
   let data: SiteContent;
   try {
     data = JSON.parse(String(formData.get("data")));
   } catch {
     return { error: "البيانات غير صالحة" };
   }
-  const hero: string[] = JSON.parse(String(formData.get("heroImage") || "[]"));
-  const logo: string[] = JSON.parse(String(formData.get("logo") || "[]"));
-  data.heroImage = hero[0] ?? null;
-  data.logo = logo[0] ?? null;
+
+  // الصور والملفات (شعار، خلفيات، خطوط) تجي من أداة الرفع
+  for (const key of ASSET_FIELDS) {
+    const files: string[] = JSON.parse(String(formData.get(key) || "[]"));
+    data[key] = files[0] ?? null;
+  }
+
   data.services = data.services.filter((s) => s.title.trim());
   data.values = data.values.filter((s) => s.title.trim());
   data.stats = data.stats.filter((s) => s.value.trim() && s.label.trim());
@@ -146,22 +153,11 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
   }
   if (!data.whatsapp.replace(/\D/g, "")) return { error: "اكتب رقم الواتساب" };
 
-  try {
-    await adminFetch("site_content", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ id: 1, data, updated_at: new Date().toISOString() }),
-    });
-  } catch (e) {
-    return { error: `ما انحفظ: ${String(e)}` };
-  }
+  const { error } = await supabase
+    .from("site_content")
+    .upsert({ id: 1, data, updated_at: new Date().toISOString() });
+  if (error) return { error: `ما انحفظ: ${error.message}` };
+
   revalidatePath("/", "layout");
   return { ok: true };
-}
-
-export async function deleteProperty(formData: FormData) {
-  await requireAdmin();
-  await adminFetch(`properties?id=eq.${Number(formData.get("id"))}`, { method: "DELETE" });
-  revalidatePath("/", "layout");
-  redirect("/admin");
 }
