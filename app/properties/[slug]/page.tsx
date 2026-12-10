@@ -2,22 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PropertyImage from "@/components/PropertyImage";
-import { formatPrice, getProperty, properties } from "@/lib/properties";
+import { formatPrice, getProperties, getProperty } from "@/lib/properties";
 import { site, whatsappLink } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
+// العقارات الموجودة تتجهز وقت البناء، والجديدة تتجهز أول ما أحد يفتحها
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const properties = await getProperties();
   return properties.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getProperty((await params).slug);
+  const p = await getProperty((await params).slug);
   return p ? { title: p.title, description: p.description } : {};
 }
 
 export default async function PropertyPage({ params }: Props) {
-  const p = getProperty((await params).slug);
+  const p = await getProperty((await params).slug);
   if (!p) notFound();
 
   const facts = [

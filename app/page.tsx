@@ -1,7 +1,9 @@
 import Link from "next/link";
 import PropertyCard from "@/components/PropertyCard";
-import { properties } from "@/lib/properties";
+import { getFeaturedProperties } from "@/lib/properties";
 import { site, whatsappLink } from "@/lib/site";
+
+export const revalidate = 60;
 
 const types = ["فيلا", "شقة", "دور", "أرض", "مكتب", "محل"];
 
@@ -18,8 +20,8 @@ const stats = [
   { value: "+10", label: "سنوات خبرة" },
 ];
 
-export default function Home() {
-  const featured = properties.filter((p) => p.featured);
+export default async function Home() {
+  const featured = await getFeaturedProperties();
 
   return (
     <>

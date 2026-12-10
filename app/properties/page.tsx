@@ -1,14 +1,17 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import PropertiesExplorer from "@/components/PropertiesExplorer";
-import { properties } from "@/lib/properties";
+import { getProperties } from "@/lib/properties";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "العقارات",
   description: "تصفح عقارات للبيع والإيجار: فلل، شقق، أدوار، أراضي، مكاتب ومحلات.",
 };
 
-export default function PropertiesPage() {
+export default async function PropertiesPage() {
+  const properties = await getProperties();
   return (
     <div className="container-x py-14">
       <h1 className="text-3xl font-bold">العقارات</h1>
