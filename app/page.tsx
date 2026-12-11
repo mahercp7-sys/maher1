@@ -24,8 +24,8 @@ export default async function Home() {
           <>
             {/* صور حقيقية تتقلب (تنعدل من لوحة التحكم) */}
             <HeroSlides slides={c.heroSlides} interval={c.heroInterval} />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-l from-ink/90 via-ink/55 to-ink/10" />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/60 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-l from-ink/80 via-ink/35 to-transparent" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/50 to-transparent" />
           </>
         ) : c.heroImage ? (
           <>
