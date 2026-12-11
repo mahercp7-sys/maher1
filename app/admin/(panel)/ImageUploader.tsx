@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signUpload } from "../actions";
 
 // يصغّر الصورة في المتصفح قبل الرفع (صور الجوال كبيرة جداً)
@@ -34,6 +34,7 @@ export default function ImageUploader({
   dark,
   folder = "properties",
   kind = "image",
+  onChange,
 }: {
   initial: string[];
   name?: string;
@@ -43,11 +44,13 @@ export default function ImageUploader({
   dark?: boolean; // خلفية غامقة للمعاينة (للشعارات البيضاء)
   folder?: "properties" | "brand";
   kind?: "image" | "font";
+  onChange?: (images: string[]) => void; // للمعاينة المباشرة
 }) {
   const [images, setImages] = useState<string[]>(initial);
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => onChange?.(images), [images]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;

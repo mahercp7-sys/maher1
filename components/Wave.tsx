@@ -10,7 +10,7 @@ export default function Wave({
 }) {
   const path = "M0 40 C 150 80 350 0 600 40 C 850 80 1050 0 1200 40 L1200 80 L0 80 Z";
   return (
-    <div aria-hidden className={`pointer-events-none overflow-hidden leading-none ${flip ? "rotate-180" : ""} ${className}`}>
+    <div aria-hidden dir="ltr" className={`pointer-events-none overflow-hidden leading-none ${flip ? "rotate-180" : ""} ${className}`}>
       <svg
         viewBox={animated ? "0 0 2400 80" : "0 0 1200 80"}
         preserveAspectRatio="none"

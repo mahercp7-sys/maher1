@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { saveContent } from "../../actions";
 import ImageUploader from "../ImageUploader";
 import type { SiteContent } from "@/lib/content";
+import { LANDMARKS, type JeddahSettings } from "@/lib/jeddah";
+import JeddahScene from "@/components/JeddahScene";
 
 const field = "w-full rounded-xl border border-line bg-white px-4 py-3";
 const label = "mb-1 block text-sm font-bold";
@@ -103,6 +105,8 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
   const [state, action, pending] = useActionState(saveContent, undefined);
 
   const set = <K extends keyof SiteContent>(key: K, value: SiteContent[K]) => setC((prev) => ({ ...prev, [key]: value }));
+  const setJ = (p: Partial<JeddahSettings>) => setC((prev) => ({ ...prev, jeddah: { ...prev.jeddah, ...p } }));
+  const [jeddahImage, setJeddahImage] = useState<string[]>(initial.jeddahImage ? [initial.jeddahImage] : []);
 
   const text = (key: keyof SiteContent, opts: { textarea?: boolean; ltr?: boolean; placeholder?: string; rows?: number } = {}) => {
     const props = {
@@ -352,6 +356,93 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
                 hint="يفضّل صورة عرضية واضحة (مثل واجهة مبنى أو حي). اتركها فاضية للخلفية الملونة."
               />
             </div>
+          </div>
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-1 text-lg font-bold">مشهد بحر جدة (أسفل الواجهة)</h2>
+          <p className="mb-4 text-xs text-ink-soft">أمواج متحركة على بحر جدة مع معالم المدينة. كل التغييرات تظهر في المعاينة مباشرة.</p>
+
+          {/* معاينة حية */}
+          <div className="relative mb-5 h-56 overflow-hidden rounded-2xl bg-ink">
+            {c.jeddah.show ? (
+              <JeddahScene s={c.jeddah} image={jeddahImage[0]} />
+            ) : (
+              <p className="grid h-full place-items-center text-sm text-white/60">المشهد مخفي</p>
+            )}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Toggle checked={c.jeddah.show} onChange={(v) => setJ({ show: v })}>
+              إظهار المشهد في الصفحة الرئيسية
+            </Toggle>
+            <Toggle checked={c.jeddah.showNames} onChange={(v) => setJ({ showNames: v })}>
+              كتابة أسماء المعالم فوقها (في الكمبيوتر)
+            </Toggle>
+          </div>
+
+          <p className="mb-2 mt-5 text-sm font-bold">المعالم (فعّل أو أخفِ أي معلم، وعدّل اسمه)</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {LANDMARKS.map((l) => {
+              const v = c.jeddah.landmarks[l.id];
+              const setL = (p: Partial<typeof v>) => setJ({ landmarks: { ...c.jeddah.landmarks, [l.id]: { ...v, ...p } } });
+              return (
+                <div key={l.id} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2">
+                  <input type="checkbox" checked={v.show} onChange={(e) => setL({ show: e.target.checked })} className="size-5 shrink-0" />
+                  <input value={v.name} onChange={(e) => setL({ name: e.target.value })} placeholder={l.name} className="w-full bg-transparent py-1 outline-none" />
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className={label}>سرعة الأمواج</label>
+              <select value={c.jeddah.speed} onChange={(e) => setJ({ speed: e.target.value as "slow" | "normal" | "fast" })} className={field}>
+                <option value="slow">هادئة</option>
+                <option value="normal">عادية</option>
+                <option value="fast">سريعة</option>
+              </select>
+            </div>
+            {(
+              [
+                ["seaColor", "لون البحر"],
+                ["skylineColor", "لون المباني والمعالم"],
+              ] as const
+            ).map(([k, name]) => (
+              <div key={k}>
+                <label className={label}>{name}</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={c.jeddah[k] || "#3a5a7a"}
+                    onChange={(e) => setJ({ [k]: e.target.value })}
+                    className="h-12 w-16 cursor-pointer rounded-lg border border-line"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setJ({ [k]: "" })}
+                    className={`flex-1 rounded-xl border px-3 py-3 text-sm ${c.jeddah[k] ? "border-line bg-white" : "border-ink bg-ink text-white"}`}
+                  >
+                    تلقائي من الهوية
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5">
+            <label className={label}>صورة مخصصة للمعالم (اختياري)</label>
+            <ImageUploader
+              initial={jeddahImage}
+              onChange={setJeddahImage}
+              name="jeddahImage"
+              max={1}
+              contain
+              dark
+              folder="brand"
+              hint="لو رفعت صورة (PNG بخلفية شفافة) تظهر بدل الرسم، والأمواج تبقى. احذفها للرجوع للرسم."
+            />
           </div>
         </section>
 

@@ -152,6 +152,9 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
     if (!isHex(v)) return { error: `اللون (${k}) غير صالح` };
   }
   if (!data.whatsapp.replace(/\D/g, "")) return { error: "اكتب رقم الواتساب" };
+  for (const v of [data.jeddah?.seaColor, data.jeddah?.skylineColor]) {
+    if (v && !isHex(v)) return { error: "لون مشهد جدة غير صالح" };
+  }
 
   const { error } = await supabase
     .from("site_content")
