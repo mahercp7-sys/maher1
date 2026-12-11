@@ -1,9 +1,11 @@
 import { cache, type CSSProperties } from "react";
-import { defaultJeddah, mergeJeddah, type JeddahSettings } from "./jeddah";
 
 // محتوى الموقع: ينعدل من لوحة التحكم ← الصفحة الرئيسية، وينحفظ في Supabase (جدول site_content)
 export type Item = { title: string; text: string };
 export type Stat = { value: string; label: string };
+
+// صورة متحركة في الواجهة
+export type Slide = { image: string; title: string; credit: string };
 
 export type NavLink = { label: string; href: string };
 
@@ -22,9 +24,6 @@ export type SiteContent = {
   // الهيدر
   nav: NavLink[];
   headerButton: { show: boolean; text: string };
-  // مشهد بحر جدة في الواجهة
-  jeddah: JeddahSettings;
-  jeddahImage: string | null; // صورة مخصصة بدل الرسم (اختياري)
   // إظهار وإخفاء أقسام الرئيسية
   sections: { search: boolean; featured: boolean; services: boolean; stats: boolean; cta: boolean };
   // صفحة من نحن
@@ -49,6 +48,8 @@ export type SiteContent = {
   heroTitle: string;
   heroText: string;
   heroImage: string | null;
+  heroSlides: Slide[]; // صور تتقلب في الواجهة (لها الأولوية على صورة الخلفية)
+  heroInterval: number; // ثواني لكل صورة
   // الأقسام
   featuredLabel: string;
   featuredTitle: string;
@@ -69,7 +70,6 @@ export const ASSET_FIELDS = [
   "heroImage",
   "decorImage",
   "patternImage",
-  "jeddahImage",
   "fontRegular",
   "fontBold",
 ] as const;
@@ -92,8 +92,6 @@ export const defaultContent: SiteContent = {
     { label: "تواصل معنا", href: "/contact" },
   ],
   headerButton: { show: true, text: "تواصل واتساب" },
-  jeddah: defaultJeddah,
-  jeddahImage: null,
   sections: { search: true, featured: true, services: true, stats: true, cta: true },
   aboutTitle: "",
   aboutText: "",
@@ -119,6 +117,8 @@ export const defaultContent: SiteContent = {
   heroText:
     "مكتب عقاري متخصص في بيع وتأجير وإدارة العقارات السكنية والتجارية، بخبرة ومعرفة دقيقة بالسوق.",
   heroImage: null,
+  heroSlides: [],
+  heroInterval: 6,
   featuredLabel: "عقارات مختارة",
   featuredTitle: "أبرز العروض",
   servicesLabel: "خدماتنا",
@@ -167,7 +167,6 @@ export function mergeContent(data: Partial<SiteContent> = {}): SiteContent {
     colors: { ...d.colors, ...data.colors },
     headerButton: { ...d.headerButton, ...data.headerButton },
     sections: { ...d.sections, ...data.sections },
-    jeddah: mergeJeddah(data.jeddah),
   };
 }
 

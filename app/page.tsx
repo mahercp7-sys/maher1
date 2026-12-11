@@ -3,7 +3,7 @@ import Link from "next/link";
 import PropertyCard from "@/components/PropertyCard";
 import Wave from "@/components/Wave";
 import CountUp from "@/components/CountUp";
-import JeddahScene from "@/components/JeddahScene";
+import HeroSlides from "@/components/HeroSlides";
 import { getFeaturedProperties } from "@/lib/properties";
 import { cld, getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
@@ -14,12 +14,20 @@ const types = ["فيلا", "شقة", "دور", "أرض", "مكتب", "محل"];
 
 export default async function Home() {
   const [featured, c] = await Promise.all([getFeaturedProperties(), getContent()]);
+  const slides = c.heroSlides.length > 0;
 
   return (
     <>
       {/* الواجهة الرئيسية */}
-      <section className="relative overflow-hidden bg-ink text-white">
-        {c.heroImage ? (
+      <section className={`relative overflow-hidden bg-ink text-white ${slides ? "flex min-h-[88svh] items-center md:min-h-[92svh]" : ""}`}>
+        {slides ? (
+          <>
+            {/* صور حقيقية تتقلب (تنعدل من لوحة التحكم) */}
+            <HeroSlides slides={c.heroSlides} interval={c.heroInterval} />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-l from-ink/90 via-ink/55 to-ink/10" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/60 to-transparent" />
+          </>
+        ) : c.heroImage ? (
           <>
             <Image src={c.heroImage} alt="" fill priority sizes="100vw" className="object-cover" />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-l from-ink/90 via-ink/70 to-ink/40" />
@@ -35,7 +43,7 @@ export default async function Home() {
           />
         )}
         {/* عنصر جرافيكي من الهوية (Cloudinary) */}
-        {c.decorImage && (
+        {!slides && c.decorImage && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={cld(c.decorImage, "f_auto,q_auto,w_900")}
@@ -44,12 +52,7 @@ export default async function Home() {
             className="decor-float pointer-events-none absolute -left-24 top-1/2 hidden w-[34rem] -translate-y-1/2 opacity-25 mix-blend-screen md:block lg:-left-10"
           />
         )}
-        {/* مشهد بحر جدة بالمعالم (ينعدل من لوحة التحكم) */}
-        {c.jeddah.show && <JeddahScene s={c.jeddah} image={c.jeddahImage && cld(c.jeddahImage, "f_auto,q_auto,w_1920")} />}
-        <div
-          className={`container-x relative pt-24 md:pt-32 ${c.jeddah.show ? "" : "pb-32 md:pb-44"}`}
-          style={c.jeddah.show ? { paddingBottom: "calc(clamp(160px, 20.8vw, 380px) * 0.85)" } : undefined}
-        >
+        <div className="container-x relative pb-32 pt-24 md:pb-44 md:pt-32">
           <p className="hero-in text-sm font-bold tracking-wide text-glow">{c.name}</p>
           <h1 className="hero-in hero-in-2 mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">{c.heroTitle}</h1>
           <p className="hero-in hero-in-3 mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
@@ -80,7 +83,7 @@ export default async function Home() {
           )}
         </div>
         {/* تموج متحرك أسفل الواجهة */}
-        {!c.jeddah.show && <Wave animated className="absolute inset-x-0 bottom-0 text-paper" />}
+        <Wave animated className="absolute inset-x-0 bottom-0 text-paper" />
       </section>
 
       {/* عقارات مميزة */}

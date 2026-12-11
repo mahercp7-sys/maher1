@@ -35,6 +35,7 @@ export default function ImageUploader({
   folder = "properties",
   kind = "image",
   onChange,
+  onUploaded,
 }: {
   initial: string[];
   name?: string;
@@ -45,6 +46,7 @@ export default function ImageUploader({
   folder?: "properties" | "brand";
   kind?: "image" | "font";
   onChange?: (images: string[]) => void; // للمعاينة المباشرة
+  onUploaded?: (url: string) => void; // لو موجود: كل صورة ترتفع تنرسل له بدل ما تنحفظ هنا
 }) {
   const [images, setImages] = useState<string[]>(initial);
   const [uploading, setUploading] = useState(0);
@@ -73,7 +75,8 @@ export default function ImageUploader({
           const json = await res.json();
           if (!res.ok) throw new Error(json.error?.message ?? "فشل الرفع");
           // لو الحد صورة وحدة (مثل الخلفية) الجديدة تستبدل القديمة
-          setImages((prev) => (max === 1 ? [json.secure_url] : [...prev, json.secure_url].slice(0, max)));
+          if (onUploaded) onUploaded(json.secure_url);
+          else setImages((prev) => (max === 1 ? [json.secure_url] : [...prev, json.secure_url].slice(0, max)));
           setUploading((n) => n - 1);
         }),
       );

@@ -152,9 +152,8 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
     if (!isHex(v)) return { error: `اللون (${k}) غير صالح` };
   }
   if (!data.whatsapp.replace(/\D/g, "")) return { error: "اكتب رقم الواتساب" };
-  for (const v of [data.jeddah?.seaColor, data.jeddah?.skylineColor]) {
-    if (v && !isHex(v)) return { error: "لون مشهد جدة غير صالح" };
-  }
+  data.heroSlides = (data.heroSlides ?? []).filter((s) => s.image?.startsWith("https://res.cloudinary.com/"));
+  data.heroInterval = Math.min(20, Math.max(3, Number(data.heroInterval) || 6));
 
   const { error } = await supabase
     .from("site_content")

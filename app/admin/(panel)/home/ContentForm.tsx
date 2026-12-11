@@ -3,9 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveContent } from "../../actions";
 import ImageUploader from "../ImageUploader";
-import type { SiteContent } from "@/lib/content";
-import { LANDMARKS, type JeddahSettings } from "@/lib/jeddah";
-import JeddahScene from "@/components/JeddahScene";
+import type { SiteContent, Slide } from "@/lib/content";
 
 const field = "w-full rounded-xl border border-line bg-white px-4 py-3";
 const label = "mb-1 block text-sm font-bold";
@@ -105,8 +103,6 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
   const [state, action, pending] = useActionState(saveContent, undefined);
 
   const set = <K extends keyof SiteContent>(key: K, value: SiteContent[K]) => setC((prev) => ({ ...prev, [key]: value }));
-  const setJ = (p: Partial<JeddahSettings>) => setC((prev) => ({ ...prev, jeddah: { ...prev.jeddah, ...p } }));
-  const [jeddahImage, setJeddahImage] = useState<string[]>(initial.jeddahImage ? [initial.jeddahImage] : []);
 
   const text = (key: keyof SiteContent, opts: { textarea?: boolean; ltr?: boolean; placeholder?: string; rows?: number } = {}) => {
     const props = {
@@ -360,88 +356,73 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
         </section>
 
         <section className={card}>
-          <h2 className="mb-1 text-lg font-bold">مشهد بحر جدة (أسفل الواجهة)</h2>
-          <p className="mb-4 text-xs text-ink-soft">أمواج متحركة على بحر جدة مع معالم المدينة. كل التغييرات تظهر في المعاينة مباشرة.</p>
+          <h2 className="mb-1 text-lg font-bold">صور الواجهة المتحركة</h2>
+          <p className="mb-4 text-xs text-ink-soft">
+            الصور تتقلب في أعلى الصفحة الرئيسية مع حركة تكبير ناعمة. أول صورة تظهر أول ما تفتح الصفحة. لو ما فيه صور، تظهر صورة الخلفية العادية.
+          </p>
 
-          {/* معاينة حية */}
-          <div className="relative mb-5 h-56 overflow-hidden rounded-2xl bg-ink">
-            {c.jeddah.show ? (
-              <JeddahScene s={c.jeddah} image={jeddahImage[0]} />
-            ) : (
-              <p className="grid h-full place-items-center text-sm text-white/60">المشهد مخفي</p>
-            )}
+          <div className="mb-5 max-w-xs">
+            <label className={label}>مدة كل صورة</label>
+            <select value={c.heroInterval} onChange={(e) => set("heroInterval", Number(e.target.value))} className={field}>
+              {[4, 5, 6, 7, 8, 10, 12, 15].map((n) => (
+                <option key={n} value={n}>
+                  {n} ثواني
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Toggle checked={c.jeddah.show} onChange={(v) => setJ({ show: v })}>
-              إظهار المشهد في الصفحة الرئيسية
-            </Toggle>
-            <Toggle checked={c.jeddah.showNames} onChange={(v) => setJ({ showNames: v })}>
-              كتابة أسماء المعالم فوقها (في الكمبيوتر)
-            </Toggle>
-          </div>
-
-          <p className="mb-2 mt-5 text-sm font-bold">المعالم (فعّل أو أخفِ أي معلم، وعدّل اسمه)</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {LANDMARKS.map((l) => {
-              const v = c.jeddah.landmarks[l.id];
-              const setL = (p: Partial<typeof v>) => setJ({ landmarks: { ...c.jeddah.landmarks, [l.id]: { ...v, ...p } } });
+          <div className="space-y-3">
+            {c.heroSlides.map((sl, i) => {
+              const upd = (p: Partial<Slide>) => set("heroSlides", c.heroSlides.map((x, j) => (j === i ? { ...x, ...p } : x)));
+              const move = (d: number) => {
+                const j = i + d;
+                if (j < 0 || j >= c.heroSlides.length) return;
+                const next = [...c.heroSlides];
+                [next[i], next[j]] = [next[j], next[i]];
+                set("heroSlides", next);
+              };
               return (
-                <div key={l.id} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2">
-                  <input type="checkbox" checked={v.show} onChange={(e) => setL({ show: e.target.checked })} className="size-5 shrink-0" />
-                  <input value={v.name} onChange={(e) => setL({ name: e.target.value })} placeholder={l.name} className="w-full bg-transparent py-1 outline-none" />
+                <div key={`${i}-${sl.image}`} className="grid gap-4 rounded-xl border border-line bg-white p-3 sm:grid-cols-[10rem_1fr_auto]">
+                  <ImageUploader
+                    initial={sl.image ? [sl.image] : []}
+                    onChange={(imgs) => imgs[0] !== sl.image && imgs[0] && upd({ image: imgs[0] })}
+                    name={`slide-${i}`}
+                    max={1}
+                    folder="brand"
+                    hint=""
+                  />
+                  <div className="grid content-start gap-2">
+                    <input value={sl.title} onChange={(e) => upd({ title: e.target.value })} placeholder="اسم المكان (يظهر على الصورة)" className={field} />
+                    <input value={sl.credit} onChange={(e) => upd({ credit: e.target.value })} placeholder="حقوق الصورة (اسم المصور)" className={field} />
+                    <p className="text-xs text-ink-soft">صورة {i + 1}{i === 0 ? " · تظهر أول وحدة" : ""}</p>
+                  </div>
+                  <div className="flex items-start gap-1 sm:flex-col">
+                    <button type="button" onClick={() => move(-1)} className="rounded-lg px-3 py-2 text-sm hover:bg-paper" title="قبل">▲</button>
+                    <button type="button" onClick={() => move(1)} className="rounded-lg px-3 py-2 text-sm hover:bg-paper" title="بعد">▼</button>
+                    <button
+                      type="button"
+                      onClick={() => set("heroSlides", c.heroSlides.filter((_, j) => j !== i))}
+                      className="rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                    >
+                      حذف
+                    </button>
+                  </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div>
-              <label className={label}>سرعة الأمواج</label>
-              <select value={c.jeddah.speed} onChange={(e) => setJ({ speed: e.target.value as "slow" | "normal" | "fast" })} className={field}>
-                <option value="slow">هادئة</option>
-                <option value="normal">عادية</option>
-                <option value="fast">سريعة</option>
-              </select>
-            </div>
-            {(
-              [
-                ["seaColor", "لون البحر"],
-                ["skylineColor", "لون المباني والمعالم"],
-              ] as const
-            ).map(([k, name]) => (
-              <div key={k}>
-                <label className={label}>{name}</label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={c.jeddah[k] || "#3a5a7a"}
-                    onChange={(e) => setJ({ [k]: e.target.value })}
-                    className="h-12 w-16 cursor-pointer rounded-lg border border-line"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setJ({ [k]: "" })}
-                    className={`flex-1 rounded-xl border px-3 py-3 text-sm ${c.jeddah[k] ? "border-line bg-white" : "border-ink bg-ink text-white"}`}
-                  >
-                    تلقائي من الهوية
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-5">
-            <label className={label}>صورة مخصصة للمعالم (اختياري)</label>
+          {/* إضافة صورة جديدة: ترفعها وتنضاف للقائمة مباشرة */}
+          <div className="mt-4 rounded-xl border border-dashed border-line p-4">
+            <p className="mb-2 text-sm font-bold">+ إضافة صور جديدة</p>
             <ImageUploader
-              initial={jeddahImage}
-              onChange={setJeddahImage}
-              name="jeddahImage"
-              max={1}
-              contain
-              dark
+              initial={[]}
+              onUploaded={(image) => setC((prev) => ({ ...prev, heroSlides: [...prev.heroSlides, { image, title: "", credit: "" }] }))}
+              name="newSlides"
+              max={20}
               folder="brand"
-              hint="لو رفعت صورة (PNG بخلفية شفافة) تظهر بدل الرسم، والأمواج تبقى. احذفها للرجوع للرسم."
+              hint="اختر صورة أو أكثر (عرضية وواضحة). تقدر تكتب اسم المكان بعد الرفع."
             />
           </div>
         </section>

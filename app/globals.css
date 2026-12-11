@@ -114,83 +114,8 @@ body {
   animation: decor-float 14s ease-in-out infinite;
 }
 
-/* ===== مشهد بحر جدة ===== */
-.jd-wave {
-  animation: wave-drift var(--jd-speed, 17s) linear infinite;
-}
-.jd-w2 .jd-wave {
-  animation-duration: calc(var(--jd-speed, 17s) * 0.7);
-  animation-direction: reverse;
-}
-.jd-w3 .jd-wave {
-  animation-duration: calc(var(--jd-speed, 17s) * 0.5);
-}
-/* المعالم تطلع من البحر أول ما تفتح الصفحة */
-@keyframes jd-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-.jd-in {
-  animation: jd-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
-}
-/* إضاءة الجوهرة */
-@keyframes jd-glow {
-  50% {
-    opacity: 0.35;
-  }
-}
-.jd-glow {
-  animation: jd-glow 3s ease-in-out infinite;
-}
-/* نوافذ تلمع */
-@keyframes jd-tw {
-  50% {
-    opacity: 0.1;
-  }
-}
-.jd-tw {
-  animation: jd-tw 4s ease-in-out infinite;
-}
-/* النافورة تتمايل مع الهوا */
-@keyframes jd-jet {
-  0%,
-  100% {
-    transform: skewX(0deg) scaleY(1);
-  }
-  50% {
-    transform: skewX(-2.5deg) scaleY(0.96);
-  }
-}
-.jd-jet {
-  transform-box: view-box;
-  transform-origin: 92px 246px;
-  animation: jd-jet 5s ease-in-out infinite;
-}
-/* لمعة الماء */
-@keyframes jd-shine {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-.jd-shine {
-  opacity: 0;
-  animation: jd-shine 5.5s ease-in-out infinite;
-}
-
 /* احترام إعداد "تقليل الحركة" في الجوال */
 @media (prefers-reduced-motion: reduce) {
-  .jd-wave,
-  .jd-in,
-  .jd-glow,
-  .jd-tw,
-  .jd-jet,
-  .jd-shine,
   .reveal,
   .hero-in,
   .decor-float,
