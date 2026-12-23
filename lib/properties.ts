@@ -1,5 +1,7 @@
 // العقارات تنسحب من Supabase. الموقع يتحدث تلقائياً كل دقيقة بدون ما يبطّئ الزوار.
-export type PropertyType = "فيلا" | "شقة" | "دور" | "أرض" | "مكتب" | "محل";
+// أنواع العقارات (لازم تطابق القائمة في قاعدة البيانات: supabase/009_types_floors.sql)
+export const PROPERTY_TYPES = ["فيلا", "شقة", "دور أرضي", "دور أول", "دور ثاني", "ملحق", "دور", "عمارة", "أرض", "مكتب", "محل"] as const;
+export type PropertyType = (typeof PROPERTY_TYPES)[number];
 export type Purpose = "بيع" | "إيجار";
 
 export type Property = {
@@ -10,7 +12,7 @@ export type Property = {
   city: string;
   district: string;
   price: number;
-  area: number;
+  area: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
   image?: string | null; // الصورة الرئيسية (رابط Cloudinary)

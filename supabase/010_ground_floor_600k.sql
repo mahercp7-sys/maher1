@@ -1,0 +1,11 @@
+-- دور أرضي للبيع 600 ألف (صور المالك) + واجهته ضمن صور الواجهة المتحركة
+insert into public.properties (slug,title,type,purpose,city,district,price,area,featured,published,image,images,description,features)
+values ('ground-floor-jeddah-600k','دور أرضي للبيع بتشطيب حديث','دور أرضي','بيع','جدة','',600000,null,true,true,'https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017212/properties/ground-floor-600k-01.jpg',array['https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017212/properties/ground-floor-600k-01.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017213/properties/ground-floor-600k-02.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017214/properties/ground-floor-600k-03.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017215/properties/ground-floor-600k-04.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017215/properties/ground-floor-600k-05.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017216/properties/ground-floor-600k-06.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017217/properties/ground-floor-600k-07.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017218/properties/ground-floor-600k-08.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017219/properties/ground-floor-600k-09.jpg','https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017220/properties/ground-floor-600k-10.jpg']::text[],
+'دور أرضي جديد بتشطيب حديث وأنيق: واجهة بإضاءة خارجية، غرف واسعة بأرضيات بورسلان فاتحة وإضاءة سبوت لايت، أبواب خشبية وأبواب منزلقة، مغاسل بمرايا مضيئة، دورات مياه حديثة، ومطبخ مبلّط بالكامل.',
+array['تشطيب حديث','إضاءة سبوت لايت','مرايا مضيئة','أبواب منزلقة','مطبخ مبلّط بالكامل','إضاءة خارجية للواجهة']::text[])
+on conflict (slug) do update set images=excluded.images, image=excluded.image;
+
+update public.site_content
+set data = jsonb_set(data,'{heroSlides}', jsonb_build_array('{"image":"https://res.cloudinary.com/t9hw6lnh/image/upload/v1798017212/properties/ground-floor-600k-01.jpg","title":"دور أرضي للبيع · 600,000 ريال","credit":"","href":"/properties/ground-floor-jeddah-600k"}'::jsonb) || coalesce((select jsonb_agg(s) from jsonb_array_elements(data->'heroSlides') s where s->>'href' is distinct from '/properties/ground-floor-jeddah-600k'),'[]'::jsonb)),
+    updated_at = now()
+where id = 1;

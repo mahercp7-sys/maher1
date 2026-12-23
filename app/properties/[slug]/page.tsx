@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PropertyImage from "@/components/PropertyImage";
+import BrandMark from "@/components/BrandMark";
 import { formatPrice, getProperties, getProperty } from "@/lib/properties";
 import { whatsappLink } from "@/lib/site";
 import { getContent } from "@/lib/content";
@@ -28,10 +29,10 @@ export default async function PropertyPage({ params }: Props) {
 
   const facts = [
     { label: "النوع", value: p.type },
-    { label: "المساحة", value: `${p.area} م²` },
+    p.area && { label: "المساحة", value: `${p.area} م²` },
     p.bedrooms && { label: "الغرف", value: p.bedrooms },
     p.bathrooms && { label: "دورات المياه", value: p.bathrooms },
-    { label: "الحي", value: p.district },
+    p.district && { label: "الحي", value: p.district },
     { label: "المدينة", value: p.city },
   ].filter(Boolean) as { label: string; value: string | number }[];
 
@@ -43,6 +44,7 @@ export default async function PropertyPage({ params }: Props) {
 
       <div className="hero-in relative mt-6 aspect-[16/7] overflow-hidden rounded-3xl">
         <PropertyImage property={p} priority sizes="100vw" />
+        {site.watermark && p.image && <BrandMark logo={site.logo} name={site.name} />}
       </div>
 
       {/* معرض الصور: الضغط على الصورة يفتحها بحجم كامل */}
@@ -75,7 +77,7 @@ export default async function PropertyPage({ params }: Props) {
           </span>
           <h1 className="mt-4 text-3xl font-bold md:text-4xl">{p.title}</h1>
           <p className="mt-2 text-ink-soft">
-            {p.district}، {p.city}
+            {[p.district, p.city].filter(Boolean).join("، ")}
           </p>
 
           <dl className="reveal mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">

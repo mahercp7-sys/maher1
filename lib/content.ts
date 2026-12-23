@@ -5,7 +5,7 @@ export type Item = { title: string; text: string };
 export type Stat = { value: string; label: string };
 
 // صورة متحركة في الواجهة
-export type Slide = { image: string; title: string; credit: string };
+export type Slide = { image: string; title: string; credit: string; href?: string };
 
 export type NavLink = { label: string; href: string };
 
@@ -13,6 +13,7 @@ export type SiteContent = {
   // الهوية (كل الملفات في Cloudinary)
   logo: string | null; // شعار الهيدر
   showNameWithLogo: boolean; // يكتب اسم المكتب جنب الشعار
+  watermark: boolean; // شعار الشركة على صور العقارات
   footerLogo: string | null; // شعار الفوتر (الكامل)
   icon: string | null; // أيقونة المتصفح
   decorImage: string | null; // عنصر جرافيكي كبير في الواجهة
@@ -77,6 +78,7 @@ export const ASSET_FIELDS = [
 export const defaultContent: SiteContent = {
   logo: null,
   showNameWithLogo: true,
+  watermark: true,
   footerLogo: null,
   icon: null,
   decorImage: null,

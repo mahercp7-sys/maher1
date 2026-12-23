@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { saveProperty } from "../actions";
 import ImageUploader from "./ImageUploader";
+import { PROPERTY_TYPES } from "@/lib/properties";
 
 export type EditableProperty = {
   id: number;
@@ -13,7 +14,7 @@ export type EditableProperty = {
   city: string;
   district: string;
   price: number;
-  area: number;
+  area: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
   image: string | null;
@@ -24,7 +25,6 @@ export type EditableProperty = {
   features: string[];
 };
 
-const types = ["فيلا", "شقة", "دور", "أرض", "مكتب", "محل"];
 const field = "w-full rounded-xl border border-line bg-white px-4 py-3";
 const label = "mb-1 block text-sm font-bold";
 
@@ -49,7 +49,7 @@ export default function PropertyForm({ property: p }: { property?: EditablePrope
         <div>
           <label className={label}>النوع</label>
           <select name="type" defaultValue={p?.type ?? "فيلا"} className={field}>
-            {types.map((t) => (
+            {PROPERTY_TYPES.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
@@ -63,19 +63,19 @@ export default function PropertyForm({ property: p }: { property?: EditablePrope
         </div>
         <div>
           <label className={label}>المدينة</label>
-          <input name="city" defaultValue={p?.city ?? "الرياض"} className={field} />
+          <input name="city" defaultValue={p?.city ?? "جدة"} className={field} />
         </div>
         <div>
-          <label className={label}>الحي</label>
-          <input name="district" required defaultValue={p?.district} className={field} />
+          <label className={label}>الحي (اختياري)</label>
+          <input name="district" defaultValue={p?.district} className={field} />
         </div>
         <div>
           <label className={label}>السعر (ريال)</label>
           <input name="price" required inputMode="numeric" defaultValue={p?.price} className={field} />
         </div>
         <div>
-          <label className={label}>المساحة (م²)</label>
-          <input name="area" required inputMode="numeric" defaultValue={p?.area} className={field} />
+          <label className={label}>المساحة م² (اختياري)</label>
+          <input name="area" inputMode="numeric" defaultValue={p?.area ?? ""} className={field} />
         </div>
         <div>
           <label className={label}>عدد الغرف</label>

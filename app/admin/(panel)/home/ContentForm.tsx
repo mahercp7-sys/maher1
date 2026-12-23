@@ -170,6 +170,11 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
                   اكتب الاسم المختصر جنب الشعار
                 </Toggle>
               </div>
+              <div className="mt-2">
+                <Toggle checked={c.watermark} onChange={(v) => set("watermark", v)}>
+                  شعار الشركة على صور العقارات
+                </Toggle>
+              </div>
             </div>
             <div>
               <label className={label}>شعار الفوتر (الشعار الكامل)</label>
@@ -395,6 +400,13 @@ export default function ContentForm({ initial }: { initial: SiteContent }) {
                   <div className="grid content-start gap-2">
                     <input value={sl.title} onChange={(e) => upd({ title: e.target.value })} placeholder="اسم المكان (يظهر على الصورة)" className={field} />
                     <input value={sl.credit} onChange={(e) => upd({ credit: e.target.value })} placeholder="حقوق الصورة (اسم المصور)" className={field} />
+                    <input
+                      value={sl.href ?? ""}
+                      onChange={(e) => upd({ href: e.target.value })}
+                      placeholder="رابط عند الضغط (اختياري) مثل /properties/..."
+                      dir="ltr"
+                      className={field}
+                    />
                     <p className="text-xs text-ink-soft">صورة {i + 1}{i === 0 ? " · تظهر أول وحدة" : ""}</p>
                   </div>
                   <div className="flex items-start gap-1 sm:flex-col">

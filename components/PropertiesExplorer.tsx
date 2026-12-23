@@ -2,17 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import PropertyCard from "./PropertyCard";
+import PropertyCard, { type Brand } from "./PropertyCard";
 import type { Property } from "@/lib/properties";
 
-export default function PropertiesExplorer({ items }: { items: Property[] }) {
+export default function PropertiesExplorer({ items, brand }: { items: Property[]; brand?: Brand }) {
   const params = useSearchParams();
   const [purpose, setPurpose] = useState(params.get("purpose") ?? "");
   const [type, setType] = useState(params.get("type") ?? "");
   const [district, setDistrict] = useState("");
 
   const types = useMemo(() => [...new Set(items.map((p) => p.type))], [items]);
-  const districts = useMemo(() => [...new Set(items.map((p) => p.district))], [items]);
+  const districts = useMemo(() => [...new Set(items.map((p) => p.district).filter(Boolean))], [items]);
 
   const results = items.filter(
     (p) =>
@@ -51,7 +51,7 @@ export default function PropertiesExplorer({ items }: { items: Property[] }) {
         <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((p) => (
             <div key={p.slug} className="reveal">
-              <PropertyCard property={p} />
+              <PropertyCard property={p} brand={brand} />
             </div>
           ))}
         </div>

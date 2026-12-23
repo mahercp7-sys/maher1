@@ -4,17 +4,17 @@ import PropertyCard from "@/components/PropertyCard";
 import Wave from "@/components/Wave";
 import CountUp from "@/components/CountUp";
 import HeroSlides from "@/components/HeroSlides";
-import { getFeaturedProperties } from "@/lib/properties";
+import { getFeaturedProperties, PROPERTY_TYPES } from "@/lib/properties";
 import { cld, getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
 
 export const revalidate = 60;
 
-const types = ["فيلا", "شقة", "دور", "أرض", "مكتب", "محل"];
 
 export default async function Home() {
   const [featured, c] = await Promise.all([getFeaturedProperties(), getContent()]);
   const slides = c.heroSlides.length > 0;
+  const brand = c.watermark ? { logo: c.logo, name: c.name } : null;
 
   return (
     <>
@@ -24,8 +24,8 @@ export default async function Home() {
           <>
             {/* صور حقيقية تتقلب (تنعدل من لوحة التحكم) */}
             <HeroSlides slides={c.heroSlides} interval={c.heroInterval} />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-l from-ink/80 via-ink/35 to-transparent" />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/50 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-l from-ink/80 via-ink/35 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/50 to-transparent" />
           </>
         ) : c.heroImage ? (
           <>
@@ -52,7 +52,7 @@ export default async function Home() {
             className="decor-float pointer-events-none absolute -left-24 top-1/2 hidden w-[34rem] -translate-y-1/2 opacity-25 mix-blend-screen md:block lg:-left-10"
           />
         )}
-        <div className="container-x relative pb-32 pt-24 md:pb-44 md:pt-32">
+        <div className="container-x pointer-events-none relative pb-32 pt-24 md:pb-44 md:pt-32 [&>*]:pointer-events-auto">
           <p className="hero-in text-sm font-bold tracking-wide text-glow">{c.name}</p>
           <h1 className="hero-in hero-in-2 mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">{c.heroTitle}</h1>
           <p className="hero-in hero-in-3 mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
@@ -70,7 +70,7 @@ export default async function Home() {
             </select>
             <select name="type" className="rounded-xl border border-line bg-paper px-4 py-3" defaultValue="">
               <option value="">كل الأنواع</option>
-              {types.map((t) => (
+              {PROPERTY_TYPES.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
@@ -101,7 +101,7 @@ export default async function Home() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((p) => (
               <div key={p.slug} className="reveal">
-                <PropertyCard property={p} />
+                <PropertyCard property={p} brand={brand} />
               </div>
             ))}
           </div>

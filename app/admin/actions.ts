@@ -69,7 +69,7 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
 
   if (!title) return { error: "اكتب عنوان العقار" };
   if (price === null || isNaN(price)) return { error: "اكتب السعر بالأرقام" };
-  if (area === null || isNaN(area) || area <= 0) return { error: "اكتب المساحة بالأرقام" };
+  if (area !== null && (isNaN(area) || area <= 0)) return { error: "المساحة لازم تكون رقم (أو اتركها فاضية)" };
 
   const slugInput = String(formData.get("slug") ?? "")
     .trim()
@@ -98,7 +98,6 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
     images,
   };
 
-  if (!row.district) return { error: "اكتب الحي" };
 
   const { error } = id
     ? await supabase
@@ -153,6 +152,11 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
   }
   if (!data.whatsapp.replace(/\D/g, "")) return { error: "اكتب رقم الواتساب" };
   data.heroSlides = (data.heroSlides ?? []).filter((s) => s.image?.startsWith("https://res.cloudinary.com/"));
+  // الرابط: صفحة داخل الموقع (/...) أو رابط https فقط
+  data.heroSlides = data.heroSlides.map((s) => {
+    const href = (s.href ?? "").trim();
+    return { ...s, href: /^\/(?!\/)/.test(href) || href.startsWith("https://") ? href : "" };
+  });
   data.heroInterval = Math.min(20, Math.max(3, Number(data.heroInterval) || 6));
 
   const { error } = await supabase
