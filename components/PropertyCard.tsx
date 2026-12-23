@@ -9,7 +9,7 @@ export default function PropertyCard({ property, brand }: { property: Property; 
   return (
     <Link
       href={`/properties/${property.slug}`}
-      className="group overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl"
+      className="group block overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <PropertyImage property={property} />
