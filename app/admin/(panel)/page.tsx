@@ -26,6 +26,23 @@ export default async function AdminHome() {
 
   return (
     <>
+      <div className="mb-8 grid gap-4 sm:grid-cols-2">
+        <Link href="/admin/contact" className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 hover:border-sand">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sand/20 text-2xl">📞</span>
+          <span>
+            <span className="block text-lg font-bold">الجوال والبريد الإلكتروني</span>
+            <span className="text-sm text-ink-soft">عدّل رقم الجوال والواتساب والبريد</span>
+          </span>
+        </Link>
+        <Link href="/admin/home?tab=home" className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 hover:border-sand">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sand/20 text-2xl">🖼️</span>
+          <span>
+            <span className="block text-lg font-bold">الواجهة</span>
+            <span className="text-sm text-ink-soft">الصور المتحركة والعناوين في الصفحة الرئيسية</span>
+          </span>
+        </Link>
+      </div>
+
       <div className="flex items-center justify-between gap-4">
         <p className="text-ink-soft">{rows.length} عقار</p>
         <Link href="/admin/new" className="rounded-full bg-sand px-6 py-3 font-bold text-on-sand hover:bg-sand-dark">

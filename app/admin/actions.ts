@@ -167,3 +167,28 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+// حفظ بيانات التواصل فقط (الجوال، الواتساب، البريد...) بدون لمس باقي المحتوى
+export async function saveContact(_: ContentState, formData: FormData): Promise<ContentState> {
+  const supabase = await requireAdmin();
+  const { data: row, error: readError } = await supabase.from("site_content").select("data").eq("id", 1).maybeSingle();
+  if (readError) return { error: `ما قدرت أقرأ المحتوى: ${readError.message}` };
+
+  const get = (k: string) => String(formData.get(k) ?? "").trim();
+  const phone = get("phone");
+  const whatsapp = get("whatsapp").replace(/\D/g, "").replace(/^00/, "");
+  const email = get("email");
+
+  if (!phone) return { error: "اكتب رقم الجوال" };
+  if (!/^9665\d{8}$/.test(whatsapp)) return { error: "رقم الواتساب لازم يكون بالشكل 9665xxxxxxxx" };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "البريد الإلكتروني غير صحيح" };
+
+  const data = { ...(row?.data ?? {}), phone, whatsapp, email, license: get("license"), address: get("address") };
+  const { error } = await supabase
+    .from("site_content")
+    .upsert({ id: 1, data, updated_at: new Date().toISOString() });
+  if (error) return { error: `ما انحفظ: ${error.message}` };
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
