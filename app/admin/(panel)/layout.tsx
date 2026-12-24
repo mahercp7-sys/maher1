@@ -12,12 +12,18 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
         <div className="flex flex-wrap items-center gap-6">
           <span className="text-2xl font-bold">لوحة التحكم</span>
-          <nav className="flex gap-2 text-sm">
+          <nav className="flex flex-wrap gap-2 text-sm">
             <Link href="/admin" className="rounded-full bg-white px-4 py-2 font-bold hover:bg-sand/20">
-              العقارات
+              🏠 العقارات
+            </Link>
+            <Link href="/admin/home?tab=info" className="rounded-full bg-white px-4 py-2 font-bold hover:bg-sand/20">
+              📞 الجوال والبريد
+            </Link>
+            <Link href="/admin/home?tab=home" className="rounded-full bg-white px-4 py-2 font-bold hover:bg-sand/20">
+              🖼️ الواجهة
             </Link>
             <Link href="/admin/home" className="rounded-full bg-white px-4 py-2 font-bold hover:bg-sand/20">
-              تصميم ومحتوى الموقع
+              🎨 تصميم الموقع
             </Link>
           </nav>
         </div>

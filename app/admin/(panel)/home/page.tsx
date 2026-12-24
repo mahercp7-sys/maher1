@@ -2,7 +2,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { mergeContent, type SiteContent } from "@/lib/content";
 import ContentForm from "./ContentForm";
 
-export default async function EditHome() {
+export default async function EditHome({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   const supabase = await requireAdmin();
   // نقرأ مباشرة بدون كاش عشان تشوف آخر نسخة محفوظة
   const { data, error } = await supabase.from("site_content").select("data").eq("id", 1).maybeSingle();
@@ -21,7 +22,7 @@ export default async function EditHome() {
   return (
     <>
       <h1 className="mb-6 text-xl font-bold">تصميم ومحتوى الموقع</h1>
-      <ContentForm initial={content} />
+      <ContentForm key={tab ?? "brand"} initial={content} initialTab={tab} />
     </>
   );
 }

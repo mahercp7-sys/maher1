@@ -10,11 +10,11 @@ const label = "mb-1 block text-sm font-bold";
 const card = "rounded-2xl border border-line bg-white/60 p-6";
 
 const tabs = [
-  { id: "brand", label: "الهوية والألوان" },
-  { id: "header", label: "الهيدر والقائمة" },
-  { id: "home", label: "الصفحة الرئيسية" },
-  { id: "pages", label: "من نحن وتواصل معنا" },
-  { id: "info", label: "معلومات المكتب" },
+  { id: "brand", label: "🎨 الهوية والألوان" },
+  { id: "header", label: "☰ الهيدر والقائمة" },
+  { id: "home", label: "🖼️ الواجهة والصفحة الرئيسية" },
+  { id: "pages", label: "📄 من نحن وتواصل معنا" },
+  { id: "info", label: "📞 الجوال والبريد" },
 ] as const;
 
 const palettes = [
@@ -97,9 +97,11 @@ function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (
   );
 }
 
-export default function ContentForm({ initial }: { initial: SiteContent }) {
+type TabId = (typeof tabs)[number]["id"];
+
+export default function ContentForm({ initial, initialTab }: { initial: SiteContent; initialTab?: string }) {
   const [c, setC] = useState(initial);
-  const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("brand");
+  const [tab, setTab] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "brand");
   const [state, action, pending] = useActionState(saveContent, undefined);
 
   const set = <K extends keyof SiteContent>(key: K, value: SiteContent[K]) => setC((prev) => ({ ...prev, [key]: value }));
