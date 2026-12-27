@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="w-full max-w-sm rounded-3xl border border-line bg-white p-8">
         <h1 className="text-2xl font-bold">لوحة التحكم</h1>
         <p className="mt-1 text-sm text-ink-soft">سجّل دخولك بحسابك</p>
-        <LoginForm notice={e === "not-admin" ? "هذا الحساب ما عنده صلاحية دخول لوحة التحكم" : undefined} />
+        <LoginForm notice={e === "not-admin" ? "هذا الحساب ما عنده صلاحية دخول لوحة التحكم" : e === "link" ? "الرابط انتهى أو استُخدم قبل، اطلب رابط جديد من (نسيت كلمة المرور)" : undefined} />
       </div>
     </div>
   );

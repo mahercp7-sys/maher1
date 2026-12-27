@@ -23,8 +23,9 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const loggedIn = !!data?.claims;
   const isLogin = request.nextUrl.pathname === "/admin/login";
+  const isPublic = isLogin || request.nextUrl.pathname === "/admin/forgot";
 
-  if (!loggedIn && !isLogin) {
+  if (!loggedIn && !isPublic) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
   if (loggedIn && isLogin) {

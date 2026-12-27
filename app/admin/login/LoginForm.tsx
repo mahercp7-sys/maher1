@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { login } from "../actions";
 
@@ -16,7 +17,7 @@ export default function LoginForm({ notice }: { notice?: string }) {
         autoComplete="email"
         dir="ltr"
         className="w-full rounded-xl border border-line bg-paper px-4 py-3"
-        placeholder="البريد الإلكتروني"
+        placeholder="اسم المستخدم (البريد الإلكتروني)"
       />
       <input
         type="password"
@@ -30,6 +31,9 @@ export default function LoginForm({ notice }: { notice?: string }) {
       <button disabled={pending} className="w-full rounded-xl bg-ink py-3 font-bold text-white disabled:opacity-60">
         {pending ? "جاري الدخول..." : "دخول"}
       </button>
+      <Link href="/admin/forgot" className="block text-center text-sm font-bold text-sand-dark hover:underline">
+        نسيت كلمة المرور أو اسم المستخدم؟
+      </Link>
     </form>
   );
 }

@@ -31,6 +31,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link href="/" target="_blank" className="text-ink-soft hover:text-sand-dark">
             عرض الموقع ↗
           </Link>
+          <Link href="/admin/account" className="rounded-full border border-line px-4 py-2 font-bold hover:bg-white">
+            👤 حسابي
+          </Link>
           <form action={logout}>
             <button className="rounded-full border border-line px-4 py-2 hover:bg-white">خروج</button>
           </form>

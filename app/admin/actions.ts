@@ -192,3 +192,39 @@ export async function saveContact(_: ContentState, formData: FormData): Promise<
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+// ===== الحساب: نسيت كلمة المرور، تغيير كلمة المرور والبريد =====
+
+export type AccountState = { error?: string; ok?: string } | undefined;
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://maher1-8ctx.vercel.app";
+
+export async function forgotPassword(_: AccountState, formData: FormData): Promise<AccountState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "اكتب بريد إلكتروني صحيح" };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${SITE}/admin/account` });
+  if (error && /rate|limit|seconds/i.test(error.message)) return { error: "طلبت أكثر من مرة، انتظر شوي وحاول مرة ثانية" };
+  // ما نقول إذا البريد موجود أو لا (حماية)
+  return { ok: "إذا البريد مسجّل عندنا، بيوصلك خلال دقائق إيميل فيه اسم المستخدم ورابط لتعيين كلمة مرور جديدة. شيّك على البريد الوارد والسبام." };
+}
+
+export async function changePassword(_: AccountState, formData: FormData): Promise<AccountState> {
+  const supabase = await requireAdmin();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "كلمة المرور لازم تكون 8 أحرف أو أكثر" };
+  if (password !== confirm) return { error: "كلمتا المرور غير متطابقتين" };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: /same|different/i.test(error.message) ? "هذي نفس كلمة المرور الحالية، اختر وحدة جديدة" : `ما تغيّرت: ${error.message}` };
+  return { ok: "✓ تم تغيير كلمة المرور" };
+}
+
+export async function changeEmail(_: AccountState, formData: FormData): Promise<AccountState> {
+  const supabase = await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "اكتب بريد إلكتروني صحيح" };
+  const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${SITE}/admin/account` });
+  if (error) return { error: /already|registered|exists/i.test(error.message) ? "هذا البريد مستخدم في حساب ثاني" : `ما تغيّر: ${error.message}` };
+  return { ok: `أرسلنا رابط تأكيد إلى ${email}. افتحه عشان يصير هو اسم المستخدم الجديد. لين ما تأكده تقدر تدخل بالبريد القديم.` };
+}
