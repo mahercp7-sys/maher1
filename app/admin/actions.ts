@@ -200,7 +200,7 @@ export async function saveContact(_: ContentState, formData: FormData): Promise<
 
 export type AccountState = { error?: string; ok?: string } | undefined;
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://maher1-8ctx.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://suquf.vercel.app";
 
 export async function forgotPassword(_: AccountState, formData: FormData): Promise<AccountState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
