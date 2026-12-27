@@ -12,10 +12,20 @@ export default function PropertyCard({ property, brand }: { property: Property; 
   return (
     <Link
       href={`/properties/${property.slug}`}
-      className="group block overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl"
+      className="group block overflow-hidden rounded-2xl border border-line bg-white transition duration-500 hover:-translate-y-2 hover:shadow-2xl"
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <PropertyImage property={property} brand={brand} />
+      <div className="curtain relative aspect-[4/3] overflow-hidden">
+        <div className="absolute inset-0 transition duration-700 ease-out group-hover:scale-105">
+          <PropertyImage property={property} brand={brand} />
+        </div>
+        {/* عند المرور: طبقة بلون الهوية وزر التفاصيل */}
+        {!closed && (
+          <div aria-hidden className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink/70 via-ink/10 to-transparent pb-16 opacity-0 transition duration-500 group-hover:opacity-100">
+            <span className="translate-y-4 rounded-full bg-white px-5 py-2 text-sm font-bold text-ink transition duration-500 group-hover:translate-y-0">
+              عرض التفاصيل ←
+            </span>
+          </div>
+        )}
         <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold">
           {property.purpose === "بيع" ? "للبيع" : "للإيجار"}
         </span>

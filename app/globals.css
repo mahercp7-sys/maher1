@@ -145,3 +145,225 @@ summary::-webkit-details-marker {
 summary {
   list-style: none;
 }
+
+/* ================================================================
+   الحركة الإبداعية (CSS بحت، بدون مكتبات: الموقع يبقى سريع)
+   ================================================================ */
+
+/* شريط تقدّم القراءة أعلى الصفحة */
+@keyframes progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.scroll-progress {
+  transform-origin: right;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* انتقال ناعم بين الصفحات */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.page-in {
+  animation: page-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* العنوان يطلع كلمة كلمة من تحت قناع */
+@keyframes word-rise {
+  from { transform: translateY(110%) rotate(4deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+.split-word > span {
+  display: inline-block;
+  animation: word-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.15s + var(--i) * 0.09s);
+}
+
+/* الواجهة: المحتوى يبتعد بنعومة مع النزول (بارالاكس) */
+@keyframes hero-away {
+  to { transform: translateY(-18%); opacity: 0; }
+}
+@keyframes hero-zoom {
+  to { transform: scale(1.12); }
+}
+@supports (animation-timeline: scroll()) {
+  .hero-away {
+    animation: hero-away linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80vh;
+  }
+  .hero-zoom {
+    animation: hero-zoom linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+}
+
+/* مؤشر "انزل" */
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+.scroll-dot {
+  animation: scroll-dot 1.8s ease-in-out infinite;
+}
+
+/* أسهم الهوية تطفو في الخلفية */
+@keyframes chevron-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -18px, 0) rotate(-4deg); }
+}
+.chevron-drift {
+  animation: chevron-drift 9s ease-in-out infinite;
+}
+
+/* شريط كلمات متحرك بلا نهاية */
+@keyframes marquee {
+  to { transform: translateX(50%); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+  width: max-content;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* الصور تنكشف كستارة لما توصل لها */
+@keyframes curtain {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes curtain-zoom {
+  from { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+@supports (animation-timeline: view()) {
+  .curtain {
+    animation: curtain linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 70%;
+  }
+  .curtain img {
+    animation: curtain-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 50%;
+  }
+}
+
+/* خط يترسم تحت العناوين */
+@keyframes draw-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.draw-line {
+  transform-origin: right;
+}
+@supports (animation-timeline: view()) {
+  .draw-line {
+    animation: draw-line linear both;
+    animation-timeline: view();
+    animation-range: entry 20% entry 90%;
+  }
+}
+
+/* تدرّج لوني يتحرك ببطء (قسم التواصل) */
+@keyframes hue-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.hue-flow {
+  background-size: 220% 220%;
+  animation: hue-flow 12s ease-in-out infinite;
+}
+
+/* لمعة تمر على الأزرار */
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(120%);
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shine:hover::after {
+  transform: translateX(-120%);
+}
+
+/* روابط القائمة: خط يتمدد تحتها */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-glow, currentColor);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: right;
+}
+
+/* الكلمة الكبيرة في الفوتر تنزلق مع التمرير */
+@keyframes slide-x {
+  from { transform: translateX(-12%); }
+  to { transform: translateX(6%); }
+}
+@supports (animation-timeline: view()) {
+  .slide-x {
+    animation: slide-x linear both;
+    animation-timeline: view();
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-word > span,
+  .page-in,
+  .hero-away,
+  .hero-zoom,
+  .scroll-dot,
+  .chevron-drift,
+  .marquee-track,
+  .curtain,
+  .curtain img,
+  .draw-line,
+  .hue-flow,
+  .slide-x {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

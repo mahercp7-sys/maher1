@@ -4,6 +4,8 @@ import PropertyCard from "@/components/PropertyCard";
 import Wave from "@/components/Wave";
 import CountUp from "@/components/CountUp";
 import HeroSlides from "@/components/HeroSlides";
+import SplitWords from "@/components/SplitWords";
+import Marquee from "@/components/Marquee";
 import { getFeaturedProperties, PROPERTY_TYPES } from "@/lib/properties";
 import { brandOf, cld, getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
@@ -23,7 +25,9 @@ export default async function Home() {
         {slides ? (
           <>
             {/* صور حقيقية تتقلب (تنعدل من لوحة التحكم) */}
-            <HeroSlides slides={c.heroSlides} interval={c.heroInterval} />
+            <div className="hero-zoom absolute inset-0">
+              <HeroSlides slides={c.heroSlides} interval={c.heroInterval} />
+            </div>
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-l from-ink/80 via-ink/35 to-transparent" />
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/50 to-transparent" />
           </>
@@ -52,10 +56,25 @@ export default async function Home() {
             className="decor-float pointer-events-none absolute -left-24 top-1/2 hidden w-[34rem] -translate-y-1/2 opacity-25 mix-blend-screen md:block lg:-left-10"
           />
         )}
-        <div className="container-x pointer-events-none relative pb-32 pt-24 md:pb-44 md:pt-32 [&>*]:pointer-events-auto">
-          <p className="hero-in text-sm font-bold tracking-wide text-glow">{c.name}</p>
-          <h1 className="hero-in hero-in-2 mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">{c.heroTitle}</h1>
-          <p className="hero-in hero-in-3 mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
+        {/* أسهم الهوية تطفو بالخلفية */}
+        {c.logo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={cld(c.logo, "f_auto,q_auto,w_900")}
+            alt=""
+            aria-hidden
+            className="chevron-drift pointer-events-none absolute -left-16 bottom-28 hidden w-[30rem] opacity-[0.12] md:block"
+          />
+        )}
+        <div className="hero-away container-x pointer-events-none relative pb-32 pt-24 md:pb-44 md:pt-32 [&>*]:pointer-events-auto">
+          <p className="hero-in flex items-center gap-3 text-sm font-bold tracking-wide text-glow">
+            <span className="draw-line inline-block h-px w-10 bg-glow" />
+            {c.name}
+          </p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-7xl">
+            <SplitWords text={c.heroTitle} />
+          </h1>
+          <p className="hero-in hero-in-4 mt-6 max-w-xl text-lg leading-8 text-white/80">{c.heroText}</p>
 
           {/* بحث سريع: فورم عادي بدون جافاسكربت */}
           {c.sections.search && (
@@ -76,29 +95,44 @@ export default async function Home() {
                 </option>
               ))}
             </select>
-            <button className="rounded-xl bg-ink px-8 py-3 font-bold text-white transition hover:bg-sand hover:text-on-sand">
+            <button className="shine rounded-xl bg-ink px-8 py-3 font-bold text-white transition hover:bg-sand hover:text-on-sand">
               ابحث
             </button>
           </form>
           )}
         </div>
+        {/* مؤشر انزل */}
+        <div aria-hidden className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 md:block">
+          <div className="flex h-11 w-7 justify-center rounded-full border-2 border-white/50 pt-2">
+            <span className="scroll-dot block size-1.5 rounded-full bg-white" />
+          </div>
+        </div>
         {/* تموج متحرك أسفل الواجهة */}
         <Wave animated className="absolute inset-x-0 bottom-0 text-paper" />
       </section>
+
+      {/* شريط كلمات متحرك */}
+      <Marquee
+        className="border-b border-line bg-paper py-6 text-3xl font-bold text-ink md:text-5xl"
+        words={[c.shortName, ...new Set(featured.map((p) => p.type)), c.city, "تشطيب حديث", "مداخل مستقلة", "استثمار آمن"]}
+      />
 
       {/* عقارات مميزة */}
       {c.sections.featured && featured.length > 0 && (
         <section className="container-x py-20">
           <div className="reveal flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-bold text-sand-dark">{c.featuredLabel}</p>
-              <h2 className="mt-2 text-3xl font-bold">{c.featuredTitle}</h2>
+              <p className="flex items-center gap-3 text-sm font-bold text-sand-dark">
+                <span className="draw-line inline-block h-0.5 w-10 bg-sand" />
+                {c.featuredLabel}
+              </p>
+              <h2 className="mt-2 text-3xl font-bold md:text-5xl">{c.featuredTitle}</h2>
             </div>
             <Link href="/properties" className="text-sm font-bold text-ink-soft hover:text-sand-dark">
               عرض كل العقارات ←
             </Link>
           </div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((p) => (
               <div key={p.slug} className="reveal">
                 <PropertyCard property={p} brand={brand} />
@@ -115,18 +149,25 @@ export default async function Home() {
           <div className="bg-white py-16">
             <div className="container-x">
               <div className="reveal">
-                <p className="text-sm font-bold text-sand-dark">{c.servicesLabel}</p>
-                <h2 className="mt-2 text-3xl font-bold">{c.servicesTitle}</h2>
+                <p className="flex items-center gap-3 text-sm font-bold text-sand-dark">
+                  <span className="draw-line inline-block h-0.5 w-10 bg-sand" />
+                  {c.servicesLabel}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold md:text-5xl">{c.servicesTitle}</h2>
               </div>
               <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {c.services.map((s, i) => (
                   <div
                     key={i}
-                    className="reveal group rounded-2xl border border-line p-6 transition hover:-translate-y-1 hover:border-sand hover:shadow-xl"
+                    className="reveal group relative overflow-hidden rounded-2xl border border-line bg-white p-6 transition duration-500 hover:-translate-y-2 hover:border-transparent hover:shadow-2xl"
                   >
-                    <span className="text-sm font-bold text-sand-dark">{String(i + 1).padStart(2, "0")}</span>
-                    <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
-                    <p className="mt-2 text-sm leading-7 text-ink-soft">{s.text}</p>
+                    {/* خلفية بلون الهوية تطلع من تحت عند المرور */}
+                    <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 bg-gradient-to-t from-ink to-ink-soft transition-transform duration-500 ease-out group-hover:scale-y-100" />
+                    <span className="relative block text-5xl font-bold text-sand-dark/30 transition group-hover:text-glow [-webkit-text-stroke:1px_currentColor]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="relative mt-3 text-lg font-bold transition group-hover:text-white">{s.title}</h3>
+                    <p className="relative mt-2 text-sm leading-7 text-ink-soft transition group-hover:text-white/75">{s.text}</p>
                   </div>
                 ))}
               </div>
@@ -169,16 +210,20 @@ export default async function Home() {
       {/* دعوة للتواصل */}
       {c.sections.cta && (
       <section className="container-x py-20">
-        <div className="reveal flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-10 text-white md:flex-row md:items-center md:p-14">
-          <div>
-            <h2 className="text-3xl font-bold">{c.ctaTitle}</h2>
+        <div className="hue-flow reveal relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-l from-ink via-ink-soft to-ink p-10 text-white md:flex-row md:items-center md:p-14">
+          {c.logo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cld(c.logo, "f_auto,q_auto,w_600")} alt="" aria-hidden className="chevron-drift pointer-events-none absolute -bottom-10 left-10 w-72 opacity-10" />
+          )}
+          <div className="relative">
+            <h2 className="text-3xl font-bold md:text-4xl">{c.ctaTitle}</h2>
             <p className="mt-3 text-white/70">{c.ctaText}</p>
           </div>
           <a
             href={whatsappLink(c.whatsapp, "السلام عليكم، عندي عقار وأبغى أعرضه عندكم")}
             target="_blank"
             rel="noopener"
-            className="rounded-full bg-sand px-8 py-3 font-bold text-on-sand transition hover:bg-white hover:text-ink"
+            className="shine relative rounded-full bg-sand px-8 py-3 font-bold text-on-sand transition hover:scale-105 hover:bg-white hover:text-ink"
           >
             {c.ctaButton}
           </a>

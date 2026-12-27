@@ -79,6 +79,12 @@ export default async function Footer() {
           </ul>
         </div>
       </div>
+      {/* اسم الشركة كبير ينزلق مع التمرير */}
+      <div aria-hidden className="overflow-hidden" dir="ltr">
+        <p className="slide-x text-outline select-none whitespace-nowrap text-[18vw] font-bold leading-none text-white/15">
+          SOQOF · سُقُف
+        </p>
+      </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-white/50">
         © {new Date().getFullYear()} {site.name}. جميع الحقوق محفوظة.
       </div>

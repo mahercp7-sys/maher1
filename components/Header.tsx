@@ -7,7 +7,9 @@ export default async function Header() {
   const external = (href: string) => /^https?:\/\//.test(href);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-white backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/90 text-white backdrop-blur-md">
+      {/* شريط تقدّم القراءة */}
+      <div aria-hidden className="scroll-progress absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-l from-glow via-sand to-glow" />
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
           {site.logo ? (
@@ -37,7 +39,7 @@ export default async function Header() {
               key={i}
               href={item.href}
               target={external(item.href) ? "_blank" : undefined}
-              className="text-white/80 transition hover:text-glow"
+              className="nav-link text-white/80 transition hover:text-glow"
             >
               {item.label}
             </Link>
@@ -49,7 +51,7 @@ export default async function Header() {
             href={whatsappLink(site.whatsapp, "السلام عليكم، أبغى أستفسر عن عقار")}
             target="_blank"
             rel="noopener"
-            className="hidden rounded-full bg-sand px-5 py-2 text-sm font-bold text-on-sand transition hover:bg-white hover:text-ink md:inline-block"
+            className="shine hidden rounded-full bg-sand px-5 py-2 text-sm font-bold text-on-sand transition hover:bg-white hover:text-ink md:inline-block"
           >
             {site.headerButton.text}
           </a>
