@@ -1,5 +1,7 @@
 // العقارات تنسحب من Supabase. الموقع يتحدث تلقائياً كل دقيقة بدون ما يبطّئ الزوار.
 // أنواع العقارات (لازم تطابق القائمة في قاعدة البيانات: supabase/009_types_floors.sql)
+import type { Unit } from "./units";
+
 export const PROPERTY_TYPES = ["فيلا", "شقة", "دور أرضي", "دور أول", "دور ثاني", "ملحق", "دور", "عمارة", "أرض", "مكتب", "محل"] as const;
 export type PropertyType = (typeof PROPERTY_TYPES)[number];
 export type Purpose = "بيع" | "إيجار";
@@ -20,6 +22,8 @@ export type Property = {
   featured?: boolean;
   description: string;
   features: string[];
+  units?: Unit[] | null; // وحدات بنفس التصميم وحالة كل وحدة
+  location?: string | null; // رابط Google Maps
 };
 
 export const REVALIDATE_SECONDS = 60;

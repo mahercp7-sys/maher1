@@ -1,11 +1,14 @@
 import Link from "next/link";
 import PropertyImage from "./PropertyImage";
 import { formatPrice, type Property } from "@/lib/properties";
+import { STATUS_STYLE, unitSummary } from "@/lib/units";
 
 export type { Brand } from "@/lib/frame";
 import type { Brand } from "@/lib/frame";
 
 export default function PropertyCard({ property, brand }: { property: Property; brand?: Brand }) {
+  const sum = unitSummary(property.units);
+  const closed = sum.overall === "محجوز" || sum.overall === "مباع";
   return (
     <Link
       href={`/properties/${property.slug}`}
@@ -16,6 +19,18 @@ export default function PropertyCard({ property, brand }: { property: Property; 
         <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold">
           {property.purpose === "بيع" ? "للبيع" : "للإيجار"}
         </span>
+        {sum.total > 1 && !closed && (
+          <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
+            متبقي {sum.available} من {sum.total}
+          </span>
+        )}
+        {closed && (
+          <div className="absolute inset-0 grid place-items-center bg-ink/40">
+            <span className={`-rotate-12 rounded-xl border-4 border-white px-6 py-2 text-2xl font-bold shadow-xl ${STATUS_STYLE[sum.overall!]}`}>
+              {sum.overall === "مباع" ? "تم البيع" : "محجوز"}
+            </span>
+          </div>
+        )}
       </div>
       <div className="p-5">
         <p className="text-xs text-ink-soft">

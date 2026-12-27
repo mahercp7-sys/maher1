@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { saveProperty } from "../actions";
 import ImageUploader from "./ImageUploader";
+import UnitsEditor from "./UnitsEditor";
+import type { Unit } from "@/lib/units";
 import { PROPERTY_TYPES } from "@/lib/properties";
 
 export type EditableProperty = {
@@ -23,6 +25,8 @@ export type EditableProperty = {
   published: boolean;
   description: string;
   features: string[];
+  units: Unit[] | null;
+  location: string | null;
 };
 
 const field = "w-full rounded-xl border border-line bg-white px-4 py-3";
@@ -99,6 +103,18 @@ export default function PropertyForm({ property: p }: { property?: EditablePrope
             placeholder={"كل ميزة في سطر، مثال:\nمسبح\nمصعد\nملحق خارجي"}
           />
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white/60 p-5">
+        <h2 className="mb-1 font-bold">🏘️ الوحدات وحالتها</h2>
+        <p className="mb-4 text-xs text-ink-soft">إذا عندك أكثر من وحدة بنفس التصميم (مثلاً 4 أدوار أرضية)، حدد عددها وحالة كل وحدة</p>
+        <UnitsEditor initial={p?.units ?? []} />
+      </section>
+
+      <section>
+        <label className={label}>📍 موقع العقار (رابط Google Maps)</label>
+        <input name="location" dir="ltr" defaultValue={p?.location ?? ""} className={field} placeholder="https://maps.app.goo.gl/..." />
+        <p className="mt-1 text-xs text-ink-soft">من خرائط Google: اضغط على الموقع ← مشاركة ← نسخ الرابط</p>
       </section>
 
       <section className="flex flex-wrap gap-6">

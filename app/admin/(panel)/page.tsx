@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { unitSummary, type Unit } from "@/lib/units";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { formatPrice } from "@/lib/properties";
@@ -13,13 +14,14 @@ type Row = {
   image: string | null;
   featured: boolean;
   published: boolean;
+  units: Unit[] | null;
 };
 
 export default async function AdminHome() {
   const supabase = await requireAdmin();
   const { data, error } = await supabase
     .from("properties")
-    .select("id,title,type,purpose,district,price,image,featured,published")
+    .select("id,title,type,purpose,district,price,image,featured,published,units")
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   const rows = data as Row[];
@@ -60,10 +62,18 @@ export default async function AdminHome() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{r.title}</p>
                 <p className="text-sm text-ink-soft">
-                  {r.type} · {r.purpose} · {r.district} · {formatPrice(r.price)} ريال
+                  {[r.type, r.purpose, r.district, r.price ? `${formatPrice(r.price)} ريال` : "السعر عند التواصل"].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2 text-xs">
+                {(() => {
+                  const u = unitSummary(r.units);
+                  return u.total ? (
+                    <span className="rounded-full bg-paper px-2 py-1">
+                      <b className="text-emerald-700">{u.available} متاح</b> · <b className="text-amber-600">{u.reserved} محجوز</b> · <b className="text-red-700">{u.sold} مباع</b>
+                    </span>
+                  ) : null;
+                })()}
                 {r.featured && <span className="rounded-full bg-sand/20 px-2 py-1 text-sand-dark">مميز</span>}
                 {!r.published && <span className="rounded-full bg-red-50 px-2 py-1 text-red-600">مخفي</span>}
               </div>

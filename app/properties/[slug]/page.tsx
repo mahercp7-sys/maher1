@@ -8,6 +8,7 @@ import { formatPrice, getProperties, getProperty } from "@/lib/properties";
 import { SITE_URL, whatsappLink } from "@/lib/site";
 import { framedUrl } from "@/lib/frame";
 import { brandOf, getContent } from "@/lib/content";
+import { STATUS_STYLE, unitSummary } from "@/lib/units";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -57,6 +58,9 @@ export default async function PropertyPage({ params }: Props) {
     { label: "المدينة", value: p.city },
   ].filter(Boolean) as { label: string; value: string | number }[];
 
+  const units = p.units ?? [];
+  const sum = unitSummary(units);
+
   const ld = {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
@@ -64,7 +68,7 @@ export default async function PropertyPage({ params }: Props) {
     description: p.description,
     url: `${SITE_URL}/properties/${p.slug}`,
     image: (p.images?.length ? p.images : p.image ? [p.image] : []).slice(0, 6),
-    ...(p.price > 0 && { offers: { "@type": "Offer", price: p.price, priceCurrency: "SAR", availability: "https://schema.org/InStock" } }),
+    ...(p.price > 0 && { offers: { "@type": "Offer", price: p.price, priceCurrency: "SAR", availability: sum.overall && sum.overall !== "متاح" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } }),
     address: { "@type": "PostalAddress", addressLocality: p.city, addressCountry: "SA", ...(p.district && { addressRegion: p.district }) },
   };
 
@@ -88,13 +92,49 @@ export default async function PropertyPage({ params }: Props) {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div>
-          <span className="rounded-full bg-sand/20 px-3 py-1 text-xs font-bold text-sand-dark">
-            {p.purpose === "بيع" ? "للبيع" : "للإيجار"}
-          </span>
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-full bg-sand/20 px-3 py-1 text-xs font-bold text-sand-dark">
+              {p.purpose === "بيع" ? "للبيع" : "للإيجار"}
+            </span>
+            {sum.overall && sum.overall !== "متاح" && (
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[sum.overall]}`}>{sum.overall === "مباع" ? "تم البيع" : "محجوز بالكامل"}</span>
+            )}
+          </div>
           <h1 className="mt-4 text-3xl font-bold md:text-4xl">{p.title}</h1>
           <p className="mt-2 text-ink-soft">
             {[p.district, p.city].filter(Boolean).join("، ")}
           </p>
+
+          {sum.total > 0 && (
+            <section className="reveal mt-8 rounded-3xl border border-line bg-white p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold">الوحدات المتوفرة من هذا النموذج</h2>
+                  <p className="mt-1 text-sm text-ink-soft">
+                    {sum.total} وحدات بنفس التصميم · متبقي <b className="text-emerald-700">{sum.available}</b>
+                  </p>
+                </div>
+                <div className="flex gap-3 text-xs text-ink-soft">
+                  {(["متاح", "محجوز", "مباع"] as const).map((s) => (
+                    <span key={s} className="flex items-center gap-1.5">
+                      <i className={`size-2.5 rounded-full ${STATUS_STYLE[s]}`} /> {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {units.map((u, i) => (
+                  <li
+                    key={i}
+                    className={`relative overflow-hidden rounded-2xl border p-4 text-center ${u.status === "متاح" ? "border-emerald-200 bg-emerald-50" : u.status === "محجوز" ? "border-amber-200 bg-amber-50" : "border-red-200 bg-red-50"}`}
+                  >
+                    <p className="font-bold">{u.label}</p>
+                    <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[u.status]}`}>{u.status}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <dl className="reveal mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {facts.map((f) => (
@@ -149,6 +189,16 @@ export default async function PropertyPage({ params }: Props) {
           >
             اتصل بنا
           </a>
+          {p.location && (
+            <a
+              href={p.location}
+              target="_blank"
+              rel="noopener"
+              className="mt-3 block rounded-full border border-white/20 py-3 text-center font-bold transition hover:bg-white/10"
+            >
+              📍 الموقع على الخريطة
+            </a>
+          )}
         </aside>
       </div>
 

@@ -68,6 +68,16 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
   const area = num(formData.get("area"));
 
   if (!title) return { error: "اكتب عنوان العقار" };
+  let units: { label: string; status: string }[] = [];
+  try {
+    units = (JSON.parse(String(formData.get("units") || "[]")) as { label: string; status: string }[])
+      .filter((u) => ["متاح", "محجوز", "مباع"].includes(u.status))
+      .map((u, i) => ({ label: String(u.label ?? "").trim().slice(0, 40) || `وحدة ${i + 1}`, status: u.status }))
+      .slice(0, 50);
+  } catch {}
+  const locationInput = String(formData.get("location") ?? "").trim();
+  if (locationInput && !/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/i.test(locationInput))
+    return { error: "رابط الموقع لازم يكون من خرائط Google" };
   if (price === null || isNaN(price)) return { error: "اكتب السعر بالأرقام" };
   if (area !== null && (isNaN(area) || area <= 0)) return { error: "المساحة لازم تكون رقم (أو اتركها فاضية)" };
 
@@ -96,6 +106,8 @@ export async function saveProperty(_: SaveState, formData: FormData): Promise<Sa
     published: formData.get("published") === "on",
     image: images[0] ?? null,
     images,
+    units,
+    location: locationInput,
   };
 
 
