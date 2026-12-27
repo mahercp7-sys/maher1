@@ -44,6 +44,7 @@ export type SiteContent = {
   city: string;
   address: string;
   license: string;
+  googleVerification: string; // كود التحقق من Google Search Console
   social: { x: string; instagram: string; snapchat: string; tiktok: string };
   // الواجهة
   heroTitle: string;
@@ -125,6 +126,7 @@ export const defaultContent: SiteContent = {
     "مكتب عقاري متخصص في بيع وتأجير وإدارة العقارات السكنية والتجارية، بخبرة ومعرفة دقيقة بالسوق.",
   heroImage: null,
   heroSlides: [],
+  googleVerification: "",
   heroInterval: 6,
   featuredLabel: "عقارات مختارة",
   featuredTitle: "أبرز العروض",

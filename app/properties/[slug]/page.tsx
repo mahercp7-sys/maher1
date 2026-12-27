@@ -5,7 +5,8 @@ import PropertyImage from "@/components/PropertyImage";
 import PropertyGallery from "@/components/PropertyGallery";
 import PropertyCard from "@/components/PropertyCard";
 import { formatPrice, getProperties, getProperty } from "@/lib/properties";
-import { whatsappLink } from "@/lib/site";
+import { SITE_URL, whatsappLink } from "@/lib/site";
+import { framedUrl } from "@/lib/frame";
 import { brandOf, getContent } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -19,8 +20,25 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await getProperty((await params).slug);
-  return p ? { title: p.title, description: p.description } : {};
+  const [p, site] = await Promise.all([getProperty((await params).slug), getContent()]);
+  if (!p) return {};
+  const where = [p.district, p.city].filter(Boolean).join("، ");
+  const price = p.price ? ` بسعر ${new Intl.NumberFormat("en-US").format(p.price)} ريال` : "";
+  const title = `${p.title} في ${where}${price}`;
+  const description = `${p.type} ${p.purpose === "بيع" ? "للبيع" : "للإيجار"} في ${where}${price}. ${p.description}`.slice(0, 160);
+  const img = p.images?.[0] ?? p.image;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/properties/${p.slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/properties/${p.slug}`,
+      type: "article",
+      ...(img && { images: [{ url: framedUrl(img, brandOf(site), 1200, "1200:630"), width: 1200, height: 630, alt: p.title }] }),
+    },
+  };
 }
 
 export default async function PropertyPage({ params }: Props) {
@@ -39,8 +57,20 @@ export default async function PropertyPage({ params }: Props) {
     { label: "المدينة", value: p.city },
   ].filter(Boolean) as { label: string; value: string | number }[];
 
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: p.title,
+    description: p.description,
+    url: `${SITE_URL}/properties/${p.slug}`,
+    image: (p.images?.length ? p.images : p.image ? [p.image] : []).slice(0, 6),
+    ...(p.price > 0 && { offers: { "@type": "Offer", price: p.price, priceCurrency: "SAR", availability: "https://schema.org/InStock" } }),
+    address: { "@type": "PostalAddress", addressLocality: p.city, addressCountry: "SA", ...(p.district && { addressRegion: p.district }) },
+  };
+
   return (
     <div className="container-x py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <Link href="/properties" className="text-sm text-ink-soft hover:text-sand-dark">
         → رجوع للعقارات
       </Link>

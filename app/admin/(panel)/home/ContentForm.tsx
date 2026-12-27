@@ -599,6 +599,11 @@ export default function ContentForm({ initial, initialTab }: { initial: SiteCont
               <label className={label}>رخصة فال</label>
               {text("license")}
             </div>
+            <div className="sm:col-span-2">
+              <label className={label}>🔎 كود التحقق من Google Search Console</label>
+              {text("googleVerification", { ltr: true, placeholder: "مثال: AbCdEf123..." })}
+              <p className="mt-1 text-xs text-ink-soft">من Search Console اختر طريقة التحقق (HTML tag) وانسخ قيمة content فقط</p>
+            </div>
           </div>
         </section>
 

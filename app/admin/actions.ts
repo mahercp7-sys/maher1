@@ -158,6 +158,9 @@ export async function saveContent(_: ContentState, formData: FormData): Promise<
     return { ...s, href: /^\/(?!\/)/.test(href) || href.startsWith("https://") ? href : "" };
   });
   data.heroInterval = Math.min(20, Math.max(3, Number(data.heroInterval) || 6));
+  // يقبل الكود نفسه أو الوسم كامل <meta ... content="...">
+  const gv = String(data.googleVerification ?? "").trim();
+  data.googleVerification = (gv.match(/content="([^"]+)"/)?.[1] ?? gv).replace(/[^w-]/g, "");
 
   const { error } = await supabase
     .from("site_content")

@@ -7,8 +7,9 @@ import { brandOf, getContent } from "@/lib/content";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "العقارات",
-  description: "تصفح عقارات للبيع والإيجار في جدة: فلل، شقق، أدوار، ملاحق، أراضي، مكاتب ومحلات.",
+  title: "عقارات للبيع والإيجار في جدة",
+  description: "تصفح عقارات للبيع والإيجار في جدة: أدوار أرضية، أدوار أولى، ملاحق، فلل، شقق، أراضي، مكاتب ومحلات.",
+  alternates: { canonical: "/properties" },
 };
 
 export default async function PropertiesPage() {

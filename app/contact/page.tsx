@@ -6,7 +6,7 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getContent();
-  return { title: "تواصل معنا", description: `تواصل مع ${site.name}` };
+  return { title: "تواصل معنا", description: `تواصل مع ${site.name} في ${site.city}: اتصال، واتساب، وبريد إلكتروني.`, alternates: { canonical: "/contact" } };
 }
 
 export default async function ContactPage() {

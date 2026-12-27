@@ -4,7 +4,7 @@ import { getContent } from "@/lib/content";
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "من نحن", description: (await getContent()).description };
+  return { title: "من نحن", description: (await getContent()).description, alternates: { canonical: "/about" } };
 }
 
 export default async function AboutPage() {
