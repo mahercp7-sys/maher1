@@ -1,9 +1,9 @@
 import Link from "next/link";
 import PropertyImage from "./PropertyImage";
-import BrandMark from "./BrandMark";
 import { formatPrice, type Property } from "@/lib/properties";
 
-export type Brand = { logo: string | null; name: string } | null;
+export type { Brand } from "@/lib/frame";
+import type { Brand } from "@/lib/frame";
 
 export default function PropertyCard({ property, brand }: { property: Property; brand?: Brand }) {
   return (
@@ -12,8 +12,7 @@ export default function PropertyCard({ property, brand }: { property: Property; 
       className="group block overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <PropertyImage property={property} />
-        {brand && property.image && <BrandMark logo={brand.logo} name={brand.name} small />}
+        <PropertyImage property={property} brand={brand} />
         <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold">
           {property.purpose === "بيع" ? "للبيع" : "للإيجار"}
         </span>
@@ -24,7 +23,7 @@ export default function PropertyCard({ property, brand }: { property: Property; 
         </p>
         <h3 className="mt-1 font-bold group-hover:text-sand-dark">{property.title}</h3>
         <p className="mt-3 text-lg font-bold text-sand-dark">
-          {formatPrice(property.price)} ريال
+          {property.price ? `${formatPrice(property.price)} ريال` : "السعر عند التواصل"}
           {property.purpose === "إيجار" && <span className="text-sm font-normal text-ink-soft"> / سنوي</span>}
         </p>
         {(property.area || property.bedrooms || property.bathrooms) && (

@@ -1,12 +1,15 @@
 import Image from "next/image";
 import type { Property } from "@/lib/properties";
+import { framed, type Brand } from "@/lib/frame";
 
 // تعرض صورة العقار، ولو ما فيه صورة تعرض خلفية بديلة خفيفة
 export default function PropertyImage({
   property,
   priority,
   sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+  brand,
 }: {
+  brand?: Brand;
   property: Property;
   priority?: boolean;
   sizes?: string;
@@ -14,7 +17,7 @@ export default function PropertyImage({
   if (property.image) {
     return (
       <Image
-        src={property.image}
+        src={framed(property.image, brand ?? null, "4:3")}
         alt={property.title}
         fill
         sizes={sizes}

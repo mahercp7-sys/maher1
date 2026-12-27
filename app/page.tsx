@@ -5,7 +5,7 @@ import Wave from "@/components/Wave";
 import CountUp from "@/components/CountUp";
 import HeroSlides from "@/components/HeroSlides";
 import { getFeaturedProperties, PROPERTY_TYPES } from "@/lib/properties";
-import { cld, getContent } from "@/lib/content";
+import { brandOf, cld, getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
 
 export const revalidate = 60;
@@ -14,7 +14,7 @@ export const revalidate = 60;
 export default async function Home() {
   const [featured, c] = await Promise.all([getFeaturedProperties(), getContent()]);
   const slides = c.heroSlides.length > 0;
-  const brand = c.watermark ? { logo: c.logo, name: c.name } : null;
+  const brand = brandOf(c);
 
   return (
     <>

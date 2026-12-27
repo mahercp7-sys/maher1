@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import BrandMark from "./BrandMark";
+import { framed, type Brand } from "@/lib/frame";
 
 // معرض صور العقار: الصورة الكبيرة + المصغرات، والضغط يفتح عارض بملء الشاشة
 // العارض: أسهم، كيبورد (← → Esc)، سحب بالإصبع في الجوال، وهوية الشركة على كل صورة
@@ -13,7 +13,7 @@ export default function PropertyGallery({
 }: {
   images: string[];
   title: string;
-  brand: { logo: string | null; name: string } | null;
+  brand: Brand;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const touch = useRef<number | null>(null);
@@ -45,11 +45,10 @@ export default function PropertyGallery({
       <button
         type="button"
         onClick={() => setOpen(0)}
-        className="hero-in group relative mt-6 block aspect-[16/9] w-full overflow-hidden rounded-3xl md:aspect-[16/7]"
+        className="hero-in group relative mt-6 block aspect-[16/9] w-full overflow-hidden rounded-3xl"
         aria-label="عرض الصور"
       >
-        <Image src={images[0]} alt={title} fill priority sizes="100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
-        {brand && <BrandMark logo={brand.logo} name={brand.name} />}
+        <Image src={framed(images[0], brand, "16:9")} alt={title} fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />
         <span className="absolute left-4 top-4 rounded-full bg-black/45 px-4 py-1.5 text-xs font-bold text-white backdrop-blur md:left-6 md:top-6">
           {n} صورة · اضغط للعرض
         </span>
@@ -107,17 +106,7 @@ export default function PropertyGallery({
           <div className="relative flex-1" onClick={(e) => e.stopPropagation()}>
             <div key={open} className="lb-in absolute inset-0 mx-auto max-w-6xl px-2 md:px-16">
               <div className="relative h-full overflow-hidden rounded-2xl">
-                <Image src={images[open]} alt={`${title} - صورة ${open + 1}`} fill sizes="100vw" className="object-contain" />
-                {brand && (
-                  <div className="pointer-events-none absolute bottom-3 left-3 rounded-xl bg-ink/50 px-3 py-2 backdrop-blur">
-                    {brand.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={brand.logo} alt="" className="h-6 w-auto" />
-                    ) : (
-                      <span className="text-sm font-bold text-white">{brand.name}</span>
-                    )}
-                  </div>
-                )}
+                <Image src={framed(images[open], brand)} alt={`${title} - صورة ${open + 1}`} fill sizes="100vw" className="object-contain" />
               </div>
             </div>
             {n > 1 && (

@@ -64,6 +64,11 @@ export type SiteContent = {
 };
 
 // الحقول اللي قيمتها ملف مرفوع (صورة أو خط)
+// هوية سُقُف على صور العقارات (إطار بلون الهوية والشعار الكامل)
+export function brandOf(c: SiteContent) {
+  return c.watermark ? { logo: c.logo, name: c.name, color: c.colors.primary, frameLogo: c.footerLogo ?? c.logo } : null;
+}
+
 export const ASSET_FIELDS = [
   "logo",
   "footerLogo",

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import PropertiesExplorer from "@/components/PropertiesExplorer";
 import { getProperties } from "@/lib/properties";
-import { getContent } from "@/lib/content";
+import { brandOf, getContent } from "@/lib/content";
 
 export const revalidate = 60;
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function PropertiesPage() {
   const [properties, c] = await Promise.all([getProperties(), getContent()]);
-  const brand = c.watermark ? { logo: c.logo, name: c.name } : null;
+  const brand = brandOf(c);
   return (
     <div className="container-x py-14">
       <h1 className="hero-in text-3xl font-bold">العقارات</h1>

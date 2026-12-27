@@ -6,7 +6,7 @@ import PropertyGallery from "@/components/PropertyGallery";
 import PropertyCard from "@/components/PropertyCard";
 import { formatPrice, getProperties, getProperty } from "@/lib/properties";
 import { whatsappLink } from "@/lib/site";
-import { getContent } from "@/lib/content";
+import { brandOf, getContent } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -28,7 +28,7 @@ export default async function PropertyPage({ params }: Props) {
   const [p, site, all] = await Promise.all([getProperty(slug), getContent(), getProperties()]);
   if (!p) notFound();
   const others = all.filter((x) => x.slug !== slug).slice(0, 3);
-  const brand = site.watermark ? { logo: site.logo, name: site.name } : null;
+  const brand = brandOf(site);
 
   const facts = [
     { label: "النوع", value: p.type },
@@ -48,7 +48,7 @@ export default async function PropertyPage({ params }: Props) {
       <PropertyGallery
         images={p.images?.length ? p.images : p.image ? [p.image] : []}
         title={p.title}
-        brand={site.watermark ? { logo: site.logo, name: site.name } : null}
+        brand={brand}
       />
       {!p.image && !p.images?.length && (
         <div className="relative mt-6 aspect-[16/7] overflow-hidden rounded-3xl">
@@ -96,7 +96,13 @@ export default async function PropertyPage({ params }: Props) {
         <aside className="h-fit rounded-3xl bg-ink p-8 text-white lg:sticky lg:top-24">
           <p className="text-sm text-white/60">السعر</p>
           <p className="mt-1 text-3xl font-bold text-glow">
-            {formatPrice(p.price)} <span className="text-base">ريال</span>
+            {p.price ? (
+              <>
+                {formatPrice(p.price)} <span className="text-base">ريال</span>
+              </>
+            ) : (
+              <span className="text-2xl">السعر عند التواصل</span>
+            )}
           </p>
           {p.purpose === "إيجار" && <p className="text-sm text-white/60">سنوياً</p>}
           <a
